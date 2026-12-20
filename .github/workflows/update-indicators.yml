@@ -1,0 +1,37 @@
+name: Update Macro Indicators Daily
+
+on:
+  schedule:
+    # 매주 월~금 한국시간 오전 7:30 (미국 장 마감 직후 = UTC 일~목 22:30)
+    - cron: '30 22 * * 0-4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run live indicator updater
+        run: python update_indicators.py
+
+      - name: Commit and push updated simulator
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html latest_indicators.json
+          if git diff --cached --quiet; then
+            echo "변경된 지표가 없습니다."
+          else
+            git commit -m "chore: update macro indicators ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
