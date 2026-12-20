@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>종합자산투자 시뮬레이터 | 9인 거시·투자 전문가 통합 플랫폼</title>
+<style>
+  :root {
+    --bg: #0a0f1d;
+    --bg2: #0f172a;
+    --card: #151e32;
+    --card2: #1b2640;
+    --card-hover: #212e4d;
+    --border: #263554;
+    --text: #edf2ff;
+    --text-dim: #cbd5e1;
+    --muted: #8b9ec2;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --yellow: #f59e0b;
+    --yellow-bg: rgba(245, 158, 11, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --purple: #a855f7;
+    --purple-bg: rgba(168, 85, 247, 0.14);
+    --radius: 14px;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(ellipse at top right, #16254a 0%, var(--bg) 52%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: #60a5fa; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10, 15, 29, 0.9);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  .header-inner {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 17px; color: #051024;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4);
+  }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--card-hover); border-color: #3d527e; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: transparent; color: #fff; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Tabs */
+  .nav-wrap {
+    max-width: 1440px; margin: 16px auto 0; padding: 0 24px;
+  }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 6px;
+    border-radius: 13px;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+    min-width: 150px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(6,182,212,0.18));
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(59,130,246,0.5);
+  }
+
+  /* Main Container */
+  main { max-width: 1440px; margin: 18px auto 60px; padding: 0 24px; }
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Grid */
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-7 { grid-column: span 7; }
+  .col-8 { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+
+  @media (max-width: 1100px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+  }
+  @media (max-width: 720px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    header, .nav-wrap, main { padding-left: 14px; padding-right: 14px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 800; margin: 0 0 12px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-green { background: var(--green-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-yellow { background: var(--yellow-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-red { background: var(--red-bg); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .b-blue { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+  .b-purple { background: var(--purple-bg); color: #c084fc; border: 1px solid rgba(168,85,247,0.35); }
+  .b-muted { background: rgba(148,163,184,0.12); color: var(--muted); border: 1px solid rgba(148,163,184,0.2); }
+
+  /* Preset Bar */
+  .preset-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
+  }
+  .preset-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+
+  /* KPI Boxes */
+  .kpi {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+  .kpi-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Alerts */
+  .alert-list { display: flex; flex-direction: column; gap: 8px; }
+  .alert-item {
+    padding: 10px 14px; border-radius: 10px; font-size: 13px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .alert-red { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fecaca; }
+  .alert-yellow { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+  .alert-green { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #a7f3d0; }
+
+  /* Progress Bars */
+  .bar-track {
+    width: 100%; height: 10px; background: #0c1324; border-radius: 999px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+  /* Indicator Cards */
+  .ind-toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .search-input, .num-input, select {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 7px 11px; font-size: 13px; outline: none;
+  }
+  .search-input:focus, .num-input:focus, select:focus { border-color: var(--accent); }
+
+  .ind-card {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: border-color 0.15s ease;
+  }
+  .ind-card:hover { border-color: #3b5280; }
+  .ind-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ind-name { font-weight: 800; font-size: 14px; }
+  .ind-meta { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .ind-control { display: flex; align-items: center; gap: 10px; }
+  .ind-control input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .ind-control input[type="number"] { width: 92px; text-align: right; font-weight: 700; }
+  .ind-desc { font-size: 12px; color: var(--text-dim); background: rgba(10,15,29,0.55); padding: 8px 10px; border-radius: 8px; }
+  .expert-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .etag {
+    font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    background: rgba(59,130,246,0.12); color: #93c5fd; border: 1px solid rgba(59,130,246,0.22);
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #10182b; color: var(--muted); font-weight: 700; font-size: 12px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  /* Portfolio Allocation */
+  .donut-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; }
+  .legend-list { display: flex; flex-direction: column; gap: 7px; min-width: 240px; flex: 1; }
+  .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .legend-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Expert Cards */
+  .expert-card {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .debate-box {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .debate-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  @media (max-width: 720px) { .debate-sides { grid-template-columns: 1fr; } }
+  .side-a { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 9px; padding: 10px 12px; }
+  .side-b { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 9px; padding: 10px 12px; }
+
+  /* Checklist */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; background: var(--card2); border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .check-item input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--green); cursor: pointer; }
+  .check-item.checked { opacity: 0.72; border-color: rgba(16,185,129,0.4); }
+  .check-item.checked .check-title { text-decoration: line-through; color: var(--muted); }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: #1e293b; color: #fff; border: 1px solid var(--accent);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">9M</div>
+      <div>
+        <h1>종합자산투자 시뮬레이터 <span class="badge b-blue" style="margin-left:6px;">9인 통합 v2.0</span></h1>
+        <p>홍춘욱 · 김광석 · 김영익 · 김학주 · 마경환 · 성상현 · 오건영 · 유신익 · 이선철 | 33개 중복통합 거시지표 기반</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="live-sync-badge" class="badge b-green" title="자동 수집된 최신 지표 기준 시각">🟢 최신화 대기</span>
+      <button class="btn btn-primary" onclick="refreshBrowserLive(true)" title="브라우저에서 실시간 환율(원·엔·헤알) 및 스테이블코인 시총 즉시 갱신">🔄 실시간 갱신</button>
+      <button class="btn" onclick="exportState()" title="현재 입력값과 보유자산을 JSON 파일로 백업">💾 JSON 백업</button>
+      <label class="btn" style="cursor:pointer;" title="백업한 JSON 불러오기">
+        📂 불러오기 <input type="file" accept=".json" style="display:none;" onchange="importState(event)" />
+      </label>
+      <button class="btn" onclick="resetAll()">↺ 초기화</button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📊 종합 대시보드 & 사이클</button>
+    <button class="tab-btn" data-tab="indicators" onclick="switchTab('indicators')">🎛️ 통합 지표 트래커 (33)</button>
+    <button class="tab-btn" data-tab="portfolio" onclick="switchTab('portfolio')">💼 자산배분 & 리밸런싱</button>
+    <button class="tab-btn" data-tab="performance" onclick="switchTab('performance')">📈 성과 비교 · 투자 일지</button>
+    <button class="tab-btn" data-tab="experts" onclick="switchTab('experts')">🧠 9인 전문가 컨센서스</button>
+    <button class="tab-btn" data-tab="playbook" onclick="switchTab('playbook')">📋 실행 로드맵 · 종목</button>
+  </div>
+</div>
+
+<main>
+  <!-- 시나리오 프리셋 공통 바 -->
+  <div class="preset-bar">
+    <span class="preset-label">⚡ 거시 시나리오 시뮬레이션:</span>
+    <button class="btn btn-sm" data-preset="current" onclick="applyPreset('current')">📌 현재 기준 (2026.12)</button>
+    <button class="btn btn-sm" data-preset="soft" onclick="applyPreset('soft')">🌤️ ① 연착륙 · 수출확장</button>
+    <button class="btn btn-sm" data-preset="liquidity" onclick="applyPreset('liquidity')">🚀 ② 유동성 랠리 (디베이스먼트)</button>
+    <button class="btn btn-sm" data-preset="stagflation" onclick="applyPreset('stagflation')">🔥 ③ 스태그플레이션 · 금리발작</button>
+    <button class="btn btn-sm" data-preset="recession" onclick="applyPreset('recession')">❄️ ④ 경착륙 · AI 신용위기</button>
+    <span class="card-sub" style="margin-left:auto;">지표 수정 시 모든 탭과 자산배분이 실시간 자동 재계산됩니다</span>
+  </div>
+
+  <!-- 리밸런싱 실행 알림 배너 (국면 전환 & 비중 괴리 초과 자동 감지) -->
+  <div id="rebal-alert-banner" style="margin-bottom:16px;"></div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="grid grid-12">
+      <!-- 좌측: 현재 경제 국면 진단 -->
+      <div class="card col-7">
+        <div class="card-title">
+          <span>🧭 종합 경제사이클 국면 판정</span>
+          <span id="ov-regime-badge" class="badge b-blue">계산 중...</span>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:14px;">
+          <div class="kpi">
+            <div class="kpi-label">최우세 경제 국면</div>
+            <div class="kpi-value" id="ov-top-regime">-</div>
+            <div class="kpi-desc" id="ov-top-desc">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">지표 신호 요약 (총 33개)</div>
+            <div class="kpi-value num" id="ov-signal-counts">-</div>
+            <div class="kpi-desc" id="ov-risk-index">-</div>
+          </div>
+        </div>
+        <div id="ov-regime-bars" style="display:flex; flex-direction:column; gap:11px;"></div>
+      </div>
+
+      <!-- 우측: 핵심 경보 & 즉시 확인 트리거 -->
+      <div class="card col-5">
+        <div class="card-title">
+          <span>🚨 핵심 트리거 & 중단/대응 경보</span>
+          <span class="card-sub">9인 자료 임계치 자동 감시</span>
+        </div>
+        <div id="ov-alerts" class="alert-list"></div>
+      </div>
+
+      <!-- 6대 영역별 신호등 -->
+      <div class="card col-6">
+        <div class="card-title">
+          <span>📡 6대 거시 영역별 진단 현황</span>
+          <span class="card-sub">클릭 시 해당 지표로 이동</span>
+        </div>
+        <div id="ov-domain-grid" class="grid grid-2"></div>
+      </div>
+
+      <!-- 현재 국면 추천 자산배분 요약 -->
+      <div class="card col-6">
+        <div class="card-title">
+          <span>🥧 현재 국면 기반 추천 자산배분 (자동)</span>
+          <button class="btn btn-sm btn-primary" onclick="switchTab('portfolio')">리밸런싱 계산기 →</button>
+        </div>
+        <div class="donut-wrap">
+          <div id="ov-donut-svg"></div>
+          <div id="ov-donut-legend" class="legend-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INDICATORS -->
+  <section id="tab-indicators" class="tab-panel">
+    <div class="card">
+      <div class="ind-toolbar">
+        <div class="filter-group" id="ind-cat-filters"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="ind-expert-filter" onchange="renderIndicators()">
+            <option value="ALL">전체 전문가 (9인)</option>
+          </select>
+          <select id="ind-status-filter" onchange="renderIndicators()">
+            <option value="ALL">전체 상태</option>
+            <option value="danger">경계/위험만</option>
+            <option value="warn">주의/관찰만</option>
+            <option value="good">정상/우호만</option>
+          </select>
+          <input type="text" id="ind-search" class="search-input" placeholder="지표명·티커 검색..." oninput="renderIndicators()" />
+        </div>
+      </div>
+      <div id="ind-list" class="grid grid-2"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PORTFOLIO & REBALANCING -->
+  <section id="tab-portfolio" class="tab-panel">
+    <div class="grid grid-12">
+      <!-- 상단 설정 -->
+      <div class="card col-12">
+        <div class="card-title">
+          <span>⚙️ 포트폴리오 시뮬레이션 설정</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label style="font-size:12.5px; color:var(--muted);">배분 모델:</label>
+            <select id="pf-mode" onchange="onPortfolioModeChange()">
+              <option value="auto">🤖 AI 국면 자동 배분 (33개 지표 연동 — 추천)</option>
+              <option value="consensus">👥 9인 전문가 균등 컨센서스</option>
+              <option value="hong">홍춘욱 — 투자 4·5분법 (공격60:수비40)</option>
+              <option value="oh">오건영 — 자금부족 시대 균형배분</option>
+              <option value="yoo">유신익 — 전술적 자산배분 (3:3:3:1)</option>
+              <option value="lee">이선철 — 스태그플레이션·텀프리미엄 방어</option>
+              <option value="kwang">김광석 — 유동성 랠리 & AI 전력인프라</option>
+              <option value="young">김영익 — 저평가(한·중) + 장기국채·엔화</option>
+              <option value="hak">김학주 — 장기국채 + AI 병목·핵심자원</option>
+              <option value="ma">마경환 — 채권 중심 4단계 듀레이션</option>
+              <option value="sung">성상현 — 유동성 배관 & AI 2차 사이클</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-4">
+          <div class="kpi">
+            <div class="kpi-label">총 투자 원금 (만원)</div>
+            <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+              <input type="number" id="pf-total-capital" class="num-input num" style="width:140px; font-size:16px; font-weight:800;" step="100" min="0" onchange="onTotalCapitalChange()" />
+              <span style="font-size:13px; color:var(--muted);">만원</span>
+            </div>
+            <div class="kpi-desc" id="pf-total-krw">1억 0,000만원</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">현재 보유자산 합계</div>
+            <div class="kpi-value num" id="pf-current-sum">-</div>
+            <div class="kpi-desc" id="pf-cash-gap">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">공격자산 vs 방어자산</div>
+            <div class="kpi-value num" id="pf-risk-split">-</div>
+            <div class="kpi-desc" id="pf-model-note">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">리밸런싱 총 이동 규모</div>
+            <div class="kpi-value num" id="pf-rebal-volume">-</div>
+            <div class="kpi-desc">괴리율 ±3%p 초과 시 분할 실행 권장</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 좌측: 리밸런싱 테이블 -->
+      <div class="card col-8">
+        <div class="card-title">
+          <span>🧮 9대 통합 자산군 리밸런싱 계산기</span>
+          <button class="btn btn-sm" onclick="syncCurrentToTarget()">현재 보유액을 목표에 맞추기</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>자산군 (대표 상품·계좌 팁)</th>
+                <th class="text-right">목표 비중</th>
+                <th class="text-right">목표 금액(만원)</th>
+                <th class="text-right">현재 보유(만원)</th>
+                <th class="text-right">현재 비중</th>
+                <th class="text-right">매수/매도 조정</th>
+              </tr>
+            </thead>
+            <tbody id="pf-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 우측: 도넛 & 비교 차트 -->
+      <div class="card col-4">
+        <div class="card-title"><span>📊 목표 비중 시각화</span></div>
+        <div style="display:flex; justify-content:center; margin-bottom:14px;" id="pf-donut-svg"></div>
+        <div id="pf-compare-bars" style="display:flex; flex-direction:column; gap:9px;"></div>
+      </div>
+
+      <!-- 하단: 9대 자산군별 국내 상장 vs 미국 본토 대표 ETF 비교표 -->
+      <div class="card col-12">
+        <div class="card-title">
+          <span>⚖️ 9대 자산군별 국내 상장 vs 미국 본토 대표 ETF 비교 (참고용)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="etf-asset-filter" onchange="renderEtfCompare()">
+              <option value="ALL">전체 9대 자산군 보기</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-sub" style="margin-bottom:12px;">
+          ※ 수익률 1위 보장이 아닌 각 자산군별 대표 후보 비교표입니다. 운용보수(TER)·분배율·거래량은 시점에 따라 달라지므로 매수 전 운용사 공시를 확인하세요.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>자산군</th>
+                <th>국내 상장 ETF (KRX · 원화)</th>
+                <th>미국 본토 ETF (USD · 직투)</th>
+                <th>핵심 차이 · 선택 포인트</th>
+                <th>추천 계좌 (절세)</th>
+              </tr>
+            </thead>
+            <tbody id="etf-compare-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PERFORMANCE & INVESTMENT JOURNAL -->
+  <section id="tab-performance" class="tab-panel">
+    <div class="grid grid-12">
+      <!-- 상단 요약 & 기록 컨트롤 -->
+      <div class="card col-12">
+        <div class="card-title">
+          <span>📈 시뮬레이터 추천 vs 내 실투자 성과 비교</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" id="perf-action-bar"></div>
+        </div>
+        <div id="perf-kpi-area"></div>
+      </div>
+
+      <!-- 수익률 추이 라인 차트 -->
+      <div class="card col-7">
+        <div class="card-title">
+          <span>📉 누적 수익률 추이 (추천 vs 실투자)</span>
+          <span class="card-sub"><span style="color:#60a5fa;">■ 시뮬레이터 추천</span> &nbsp; <span style="color:#34d399;">■ 내 실투자</span></span>
+        </div>
+        <div id="perf-chart-svg" style="width:100%; overflow-x:auto;"></div>
+      </div>
+
+      <!-- 변경 / 리밸런싱 기록 입력 -->
+      <div class="card col-5">
+        <div class="card-title">
+          <span>📝 투자 변경 · 리밸런싱 기록</span>
+          <span class="card-sub">자의 변경 또는 추천 반영 이력 저장</span>
+        </div>
+        <div id="perf-log-form" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="log-type" style="flex:1;">
+              <option value="recommend">🤖 시뮬레이터 추천 반영 리밸런싱</option>
+              <option value="manual">✋ 자의 변경 (내 판단으로 비중 조정)</option>
+              <option value="check">🔎 중간 점검 기록 (비중 유지)</option>
+            </select>
+            <input type="number" id="log-actual-val" class="num-input num" style="width:165px;" placeholder="실투자 평가액(만원, 선택)" title="증권사 실제 평가금액을 직접 입력할 수 있습니다 (비워두면 ETF 가격으로 자동 계산)" />
+          </div>
+          <input type="text" id="log-memo" class="search-input" placeholder="변경 사유 메모 (예: 스태그플레이션 전환으로 금·단기채 확대)" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="recordJournalEntry()">📌 현재 상태 기록 저장</button>
+            <button class="btn" onclick="resetJournal()" title="투자 일지를 초기화하고 처음부터 다시 시작">↺ 일지 초기화</button>
+          </div>
+          <div class="card-sub">
+            • <b>시뮬레이터 추천 반영</b>: 현재 목표 비중으로 실투자 보유액을 자동 맞춘 뒤 기록합니다.<br>
+            • <b>자의 변경</b>: <code>💼 자산배분</code> 탭에 입력한 내 현재 보유 비중 그대로 기록합니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 9대 자산군 대표 벤치마크 ETF 기준가 vs 현재가 -->
+      <div class="card col-12">
+        <div class="card-title">
+          <span>🏷️ 9대 자산군 대표 벤치마크 ETF 가격 (자동수집 · 가상 수익 시뮬레이션 가능)</span>
+          <span class="card-sub">현재가를 직접 수정하면 가상 수익률 비교도 즉시 계산됩니다</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>자산군</th>
+                <th>대표 벤치마크 ETF</th>
+                <th class="text-right">시작/직전 기준가</th>
+                <th class="text-right">현재가 (수정 가능)</th>
+                <th class="text-right">구간 수익률</th>
+                <th class="text-right">추천 비중</th>
+                <th class="text-right">실투자 비중</th>
+              </tr>
+            </thead>
+            <tbody id="perf-bench-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 변경 이력 타임라인 -->
+      <div class="card col-12">
+        <div class="card-title">
+          <span>🗂️ 투자 변경 · 성과 이력 타임라인</span>
+          <span class="card-sub" id="perf-log-count">0건</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>일자 / 시각</th>
+                <th>구분</th>
+                <th>당시 경제 국면</th>
+                <th class="text-right">추천 누적수익</th>
+                <th class="text-right">실투자 누적수익</th>
+                <th class="text-right">차이 (실투자-추천)</th>
+                <th>메모</th>
+              </tr>
+            </thead>
+            <tbody id="perf-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EXPERTS -->
+  <section id="tab-experts" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">
+        <span>⚔️ 9인 전문가 핵심 시각 대립 4선 (검증 지표 연결)</span>
+        <span class="card-sub">같은 지표를 두고 갈리는 해석을 한눈에 비교</span>
+      </div>
+      <div id="ex-debates" class="grid grid-2"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>👥 9인 전문가 프로필 & 현재 지표 부합도</span>
+        <span class="card-sub">현재 입력된 33개 지표와 각 전문가 시나리오의 일치율</span>
+      </div>
+      <div id="ex-grid" class="grid grid-3"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PLAYBOOK -->
+  <section id="tab-playbook" class="tab-panel">
+    <div class="grid grid-12">
+      <!-- 마경환 2027 채권 4단계 로드맵 + 계단식/브라질 -->
+      <div class="card col-12">
+        <div class="card-title">
+          <span>🗓️ 채권 4단계 듀레이션 로드맵 & 한국·브라질 분할 전략 (마경환 v4 + 이선철 통합)</span>
+          <span class="badge b-yellow">대원칙: Last Hike 무렵 매수 · 첫 인하 전후 부분 수확</span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>단계 / 시기</th>
+                <th>핵심 트리거</th>
+                <th>미국 국채</th>
+                <th>한국 국고채 (계단식)</th>
+                <th>브라질 국채 (3단계)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>① Accumulate (모으기)</strong><br><span class="card-sub">2026.12 ~ 2027.3</span></td>
+                <td>마지막 인상(12·3월), 헤드라인 물가 정점</td>
+                <td>미10년 5.0~5.25% 시 1~3년 캐리 + 5~7년 1/3 분할, 2년 이하 환노출(1,310~1,340원)</td>
+                <td>STEP 1: 국고 3·5년 실행, 10년 1/3 탐색 (국고3년 3.85% 상회 시 중단·재점검)</td>
+                <td>1단계(25%, 헤지 75→60%): 기존 유지, <strong>USD/BRL 5.75 엄수</strong>, 230원 이하 되돌림 분할</td>
+              </tr>
+              <tr>
+                <td><strong>② Extend (늘리기)</strong><br><span class="card-sub">2027.4 ~ 2027.6</span></td>
+                <td>인상 종료 확인, 브렌트유 $80 하회, 근원물가 2.6% 이하</td>
+                <td>5.00% 부근 7~10년 연장, 텀프리미엄 +45bp 정상화 여부 병행 확인</td>
+                <td>STEP 2: 국고 10년 잔여 매수 (1월 동결·근원 2.6% 이하 확인)</td>
+                <td>2단계(누적 60%, 헤지 60→40%): 재정개혁·Copom 인하 재개 확인 시 NTN-B→DI 장기</td>
+              </tr>
+              <tr>
+                <td><strong>③ Carry & Harvest</strong><br><span class="card-sub">2027.7 ~ 2027.12</span></td>
+                <td>한은 '인하 검토' 문구, 주식·채권 음(-)의 상관 회복</td>
+                <td>4.75% 부근 첫 인하 전후 장기물 부분 차익, 스티프너·단중기 확대</td>
+                <td>STEP 3: '인하 검토' 확인 후 국고 20~30년 확대 (듀레이션 ±18.5% 주의)</td>
+                <td>3단계(누적 100%, 헤지 40→25%): Selic 인하 사이클 캐리 수확</td>
+              </tr>
+              <tr>
+                <td><strong>④ Lock-in</strong><br><span class="card-sub">2028 이후</span></td>
+                <td>인하 사이클 본격 진행, 재정·기간 프리미엄 안정</td>
+                <td>남은 장기 고정금리 락인</td>
+                <td>장기채 만기 보유/리밸런싱</td>
+                <td>새 정부 재정 규율 점검하며 이자 수취</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 통합 투자원칙 & 채권 체크리스트 -->
+      <div class="card col-5">
+        <div class="card-title">
+          <span>✅ 실전 투자원칙 & 채권 사전 체크리스트</span>
+          <span id="cl-progress" class="badge b-green">0 / 16</span>
+        </div>
+        <div id="cl-list" style="display:flex; flex-direction:column; gap:8px; max-height:560px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+
+      <!-- AI 전력인프라 ETF & 김학주/김광석 핵심 종목 -->
+      <div class="card col-7">
+        <div class="card-title">
+          <span>⚡ 테마별 핵심 ETF · 개별 종목 트래커 (김광석 · 김학주 통합)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="stk-theme-filter" onchange="renderStocks()">
+              <option value="ALL">전체 테마</option>
+              <option value="전력인프라 ETF">미국 전력인프라 ETF</option>
+              <option value="AI 인프라·전력">AI 인프라·전력·원전·가스</option>
+              <option value="반도체·광통신">반도체·광통신·EUV</option>
+              <option value="양자·우주·자원">양자·보안·우주·구리/희토류</option>
+              <option value="한국·매크로">한국증시·채권 ETF</option>
+            </select>
+            <input type="text" id="stk-search" class="search-input" style="width:150px;" placeholder="티커·기업명..." oninput="renderStocks()" />
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:560px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>티커</th>
+                <th>종목 / ETF명</th>
+                <th>테마</th>
+                <th>출처</th>
+                <th>핵심 투자 포인트</th>
+              </tr>
+            </thead>
+            <tbody id="stk-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast">저장되었습니다</div>
+
+<script>
+// ============================================================
+// 0. LIVE SNAPSHOT (update_indicators.py가 실행 시 자동 갱신)
+// ============================================================
+/* LIVE_SNAPSHOT_START */
+const LIVE_SNAPSHOT = {
+  "updatedAt": "2026-12-18 22:39:32",
+  "autoCount": 13,
+  "benchCount": 9,
+  "items": {
+    "copper": {
+      "value": 5.44,
+      "date": "2026-12-18",
+      "source": "Yahoo(HG=F)"
+    },
+    "stablecoin": {
+      "value": 280.5,
+      "date": "2026-12-18",
+      "source": "DeFiLlama"
+    },
+    "wti": {
+      "value": 80.42,
+      "date": "2026-12-18",
+      "source": "Yahoo(CL=F)"
+    },
+    "gold": {
+      "value": 3669.3,
+      "date": "2026-12-18",
+      "source": "Yahoo(GC=F)"
+    },
+    "dxy": {
+      "value": 106.15,
+      "date": "2026-12-18",
+      "source": "Yahoo(DX-Y.NYB)"
+    },
+    "vix": {
+      "value": 20.76,
+      "date": "2026-12-18",
+      "source": "Yahoo(^VIX)"
+    },
+    "usdkrw": {
+      "value": 1342.9,
+      "date": "2026-12-18",
+      "source": "open.er-api"
+    },
+    "usdjpy": {
+      "value": 161.56,
+      "date": "2026-12-18",
+      "source": "open.er-api"
+    },
+    "usd_brl": {
+      "value": 5.73,
+      "date": "2026-12-18",
+      "source": "open.er-api"
+    },
+    "us10y": {
+      "value": 4.99,
+      "date": "2026-12-17",
+      "source": "US Treasury"
+    },
+    "us2y": {
+      "value": 4.81,
+      "date": "2026-12-17",
+      "source": "US Treasury"
+    },
+    "us_spread": {
+      "value": 0.18,
+      "date": "2026-12-17",
+      "source": "US Treasury (10Y-2Y)"
+    },
+    "bei10": {
+      "value": 2.13,
+      "date": "2026-12-17",
+      "source": "US Treasury (10Y-TIPS)"
+    }
+  },
+  "benchmarks": {
+    "kr_eq": {
+      "ticker": "069500.KS",
+      "name": "KODEX 200",
+      "currency": "KRW",
+      "price": 80075.0,
+      "date": "2026-12-18"
+    },
+    "us_ai": {
+      "ticker": "QQQ",
+      "name": "Invesco QQQ",
+      "currency": "USD",
+      "price": 667.39,
+      "date": "2026-12-18"
+    },
+    "us_div": {
+      "ticker": "SCHD",
+      "name": "Schwab US Dividend",
+      "currency": "USD",
+      "price": 33.69,
+      "date": "2026-12-18"
+    },
+    "gold": {
+      "ticker": "GLDM",
+      "name": "SPDR Gold MiniShares",
+      "currency": "USD",
+      "price": 73.23,
+      "date": "2026-12-18"
+    },
+    "fx_alt": {
+      "ticker": "FXY",
+      "name": "Invesco Japanese Yen",
+      "currency": "USD",
+      "price": 56.7,
+      "date": "2026-12-18"
+    },
+    "kr_br_bond": {
+      "ticker": "148070.KS",
+      "name": "국고채 10년 ETF",
+      "currency": "KRW",
+      "price": 110840.0,
+      "date": "2026-12-18"
+    },
+    "us_bond": {
+      "ticker": "TLT",
+      "name": "iShares 20+ Yr Treasury",
+      "currency": "USD",
+      "price": 80.58,
+      "date": "2026-12-18"
+    },
+    "cash": {
+      "ticker": "SGOV",
+      "name": "iShares 0-3M Treasury",
+      "currency": "USD",
+      "price": 100.58,
+      "date": "2026-12-18"
+    },
+    "comm": {
+      "ticker": "XLE",
+      "name": "Energy Select SPDR",
+      "currency": "USD",
+      "price": 58.69,
+      "date": "2026-12-18"
+    }
+  }
+};
+/* LIVE_SNAPSHOT_END */
+
+// ============================================================
+// 1. MASTER DATA: 33개 중복통합 거시경제 지표 (9인 자료 통합)
+// ============================================================
+const CATEGORIES = [
+  { id: 'ALL', name: '전체 (33)' },
+  { id: 'inflation', name: '물가·원자재' },
+  { id: 'rates', name: '금리·채권·정책' },
+  { id: 'liquidity', name: '유동성·자금배관' },
+  { id: 'growth', name: '실물경기·선행' },
+  { id: 'credit', name: '신용·위기·심리' },
+  { id: 'fxval', name: '환율·밸류·AI' }
+];
+
+const ALL_EXPERTS = ['홍춘욱','김광석','김영익','김학주','마경환','성상현','오건영','유신익','이선철'];
+
+const INDICATORS = [
+  // --- 1. 물가 · 원자재 (5) ---
+  {
+    id: 'wti', cat: 'inflation', name: '국제 유가 (WTI 원유)', unit: '$/bbl', ticker: 'DCOILWTICO',
+    experts: ['홍춘욱','김광석','마경환','오건영','유신익','이선철'],
+    val: 78.5, min: 40, max: 130, step: 0.5,
+    statusFn: v => v <= 72 ? 'good' : (v >= 85 ? 'danger' : 'warn'),
+    ruleText: '≤$72 안정(인하 여력) | $72~85 주의 | ≥$85 인플레 재점화(스태그 경계)',
+    desc: '6인 공통 핵심 변수. 유가 하락 시 연준 인하 여력 및 장기채 매력 확대(홍춘욱·마경환). $85+ 급등 시 인플레 재점화→배당주·에너지·금 방어(이선철·홍춘욱).',
+    url: 'https://fred.stlouisfed.org/series/DCOILWTICO'
+  },
+  {
+    id: 'us_cpi', cat: 'inflation', name: '미국 CPI / 근원 물가 (YoY)', unit: '%', ticker: 'CPIAUCSL / PCE',
+    experts: ['김광석','김영익','마경환','성상현','오건영','유신익','이선철'],
+    val: 2.9, min: 0.5, max: 7.0, step: 0.1,
+    statusFn: v => v <= 2.4 ? 'good' : (v >= 3.2 ? 'danger' : 'warn'),
+    ruleText: '≤2.4% 둔화(인하) | 2.4~3.2% 끈적함 | ≥3.2% 고착화·2차 스파이크',
+    desc: '7인 공통 지표. 2%대 초중반 안착 시 채권·성장주 우호(김영익·마경환). 3% 이상 재진입 시 연준 긴축 장기화 및 스태그플레이션 경계(오건영·유신익·이선철).',
+    url: 'https://fred.stlouisfed.org/series/CPIAUCSL'
+  },
+  {
+    id: 'bei10', cat: 'inflation', name: '미국 10년 기대인플레이션 (BEI)', unit: '%', ticker: 'T10YIE',
+    experts: ['성상현','이선철'],
+    val: 2.38, min: 1.5, max: 3.5, step: 0.02,
+    statusFn: v => v <= 2.25 ? 'good' : (v >= 2.55 ? 'danger' : 'warn'),
+    ruleText: '≤2.25% 통제 | 2.25~2.55% 관찰 | ≥2.55% 장기 기대인플레 탈고정',
+    desc: '명목금리가 튀어도 BEI가 통제되면 연준 신뢰 유지(성상현). BEI가 2.55%를 돌파하면 스태그플레이션 2단계 진입 신호(이선철).',
+    url: 'https://fred.stlouisfed.org/series/T10YIE'
+  },
+  {
+    id: 'gold', cat: 'inflation', name: '국제 금 가격 (XAU/USD)', unit: '$/oz', ticker: 'GC=F',
+    experts: ['홍춘욱','성상현','유신익','이선철'],
+    val: 2720, min: 1800, max: 4000, step: 10,
+    statusFn: v => v <= 2600 ? 'good' : (v >= 3100 ? 'danger' : 'warn'),
+    ruleText: '적정 헤지 보유 | 급등(≥$3,100) 시 단기 과열·김치프리미엄 점검',
+    desc: '부채 누적·화폐가치 하락의 핵심 수비수(홍춘욱·오건영·이선철). 단기 급등 시 추격 매수보다 구리 선호 및 기계적 리밸런싱(유신익·홍춘욱).',
+    url: 'https://kr.investing.com/commodities/gold'
+  },
+  {
+    id: 'copper', cat: 'inflation', name: '구리 선물 가격 (AI·전력 자원)', unit: '$/lb', ticker: 'HG=F',
+    experts: ['김학주','유신익'],
+    val: 4.35, min: 3.0, max: 6.5, step: 0.05,
+    statusFn: v => v >= 4.2 ? 'good' : (v <= 3.6 ? 'danger' : 'warn'),
+    ruleText: '≥$4.2 인프라·전력 수요 견조 | ≤$3.6 글로벌 제조업 침체 신호',
+    desc: 'AI 데이터센터·로봇 배선·미국 전력망 투자의 핵심 실물 지표. 유동성 확장기에는 금보다 구리·인프라 선호(유신익·김학주).',
+    url: 'https://kr.investing.com/commodities/copper'
+  },
+
+  // --- 2. 금리 · 채권 · 정책 (7) ---
+  {
+    id: 'us10y', cat: 'rates', name: '미국 국채 10년물 금리', unit: '%', ticker: 'DGS10',
+    experts: ['홍춘욱','김광석','김영익','김학주','마경환','성상현','오건영','유신익','이선철'],
+    val: 4.95, min: 2.5, max: 6.5, step: 0.05,
+    statusFn: v => v <= 4.2 ? 'good' : (v >= 5.0 ? 'danger' : 'warn'),
+    ruleText: '≤4.2% 안정 | 4.2~5.0% 부담 | ≥5.0% 금리발작(증시 압박 vs 국채 매수기회 대립)',
+    desc: '9인 전원 핵심 지표! 5.0% 이상은 증시 밸류 압박·구축효과 경고(유신익·이선철)인 동시에 장기국채 분할 매수 구간(홍춘욱·마경환·김학주).',
+    url: 'https://fred.stlouisfed.org/series/DGS10'
+  },
+  {
+    id: 'us2y', cat: 'rates', name: '미국 국채 2년물 금리', unit: '%', ticker: 'DGS2',
+    experts: ['홍춘욱','마경환','이선철'],
+    val: 4.55, min: 2.0, max: 6.0, step: 0.05,
+    statusFn: v => v <= 3.8 ? 'good' : (v >= 4.7 ? 'danger' : 'warn'),
+    ruleText: '≤3.8% 인하 반영 | 3.8~4.7% 고금리 유지 | ≥4.7% 매파·달러 강세 압력',
+    desc: '향후 2년 연준 정책금리 기대치와 달러(DXY) 방향을 선도(홍춘욱). 전고점 하향 이탈 시 이머징 수급 개선.',
+    url: 'https://fred.stlouisfed.org/series/DGS2'
+  },
+  {
+    id: 'us_spread', cat: 'rates', name: '미국 장단기 금리차 (10Y-2Y)', unit: '%p', ticker: 'T10Y2Y',
+    experts: ['마경환','이선철'],
+    val: 0.40, min: -1.5, max: 2.0, step: 0.05,
+    statusFn: v => (v >= 0.2 && v <= 1.2) ? 'good' : (v < 0 ? 'danger' : 'warn'),
+    ruleText: '<0%p 역전(침체 선행) | 0.2~1.2%p 정상 | 베어 스티프닝 급등 시 주의',
+    desc: '역전 후 평균 1~2년 시차로 경기침체 예고(마경환). 단기금리 고정 속 장기금리 급등(베어 스티프닝)은 자산시장 충격(이선철).',
+    url: 'https://fred.stlouisfed.org/series/T10Y2Y'
+  },
+  {
+    id: 'term_prem', cat: 'rates', name: '미국채 10년물 텀 프리미엄', unit: '%p', ticker: 'THREEFYTP10',
+    experts: ['마경환','이선철'],
+    val: 0.35, min: -0.6, max: 1.8, step: 0.05,
+    statusFn: v => v <= 0.45 ? 'warn' : (v >= 1.0 ? 'danger' : 'good'),
+    ruleText: '<+0.45%p 장기채 진입 보류(이선철) | +0.45~1.0%p 정상화 | ≥1.0%p 재정발작',
+    desc: '이선철 핵심 기준선(+0.45%p). 역사적 평균(+1.40%p) 대비 과도하게 낮을 때는 장기채·성장주 보류. 재정적자 주도로 급등 시 장기채 리스크(마경환).',
+    url: 'https://fred.stlouisfed.org/series/THREEFYTP10'
+  },
+  {
+    id: 'kr_spread', cat: 'rates', name: '한국 장단기 금리차 (국고 10Y-1Y)', unit: '%p', ticker: 'ECOS KTB',
+    experts: ['김영익','마경환'],
+    val: 0.35, min: -0.8, max: 1.5, step: 0.05,
+    statusFn: v => v >= 0.15 ? 'good' : (v < 0 ? 'danger' : 'warn'),
+    ruleText: '≥0.15%p 정상·확장 | 0~0.15%p 경계 | <0%p 역전(코스피 조정·침체 경고)',
+    desc: '김영익 베스트 1 지표! 0%p 이상 우상향이면 확장·정상. 역전 시 1개월 후 코스피 조정 및 경기 둔화 선행.',
+    url: 'https://ecos.bok.or.kr/'
+  },
+  {
+    id: 'kr3y', cat: 'rates', name: '한국 국고채 3년물 금리', unit: '%', ticker: 'KTB 3Y',
+    experts: ['김영익','마경환','오건영'],
+    val: 3.74, min: 2.0, max: 5.0, step: 0.02,
+    statusFn: v => v <= 3.3 ? 'good' : (v >= 3.85 ? 'danger' : 'warn'),
+    ruleText: '≤3.3% 인하 반영 | 3.3~3.85% 계단식 분할 | ≥3.85% 상단 이탈(중단·재점검)',
+    desc: '마경환 핵심 기준선(3.85%). 3.85% 상회 시 국고채 듀레이션 확대 중단 및 재점검. 기준금리 하회 시 인하 선행 신호(김영익).',
+    url: 'https://www.kofiabond.or.kr/'
+  },
+  {
+    id: 'usd_brl', cat: 'rates', name: '브라질 달러/헤알 환율 (USD/BRL)', unit: '헤알', ticker: 'DEXBZUS',
+    experts: ['마경환','이선철'],
+    val: 5.72, min: 4.5, max: 6.5, step: 0.02,
+    statusFn: v => v <= 5.35 ? 'good' : (v >= 5.75 ? 'danger' : 'warn'),
+    ruleText: '≤5.35 안정·캐리 | 5.35~5.75 신중 | ≥5.75 되돌림 규칙 발동(추격금지)',
+    desc: '마경환 브라질 최우선 중단 기준선(5.75). 높은 실질금리(Selic 13.75%) 매력이나 재정 불안으로 5.75 돌파 시 환헤지 유지·추가 매수 중단.',
+    url: 'https://fred.stlouisfed.org/series/DEXBZUS'
+  },
+
+  // --- 3. 유동성 · 자금시장 배관 (5) ---
+  {
+    id: 'us_m2', cat: 'liquidity', name: '미국 M2 통화량 증가율 (YoY)', unit: '%', ticker: 'M2SL',
+    experts: ['김광석','김영익','유신익','이선철'],
+    val: 5.5, min: -5.0, max: 20.0, step: 0.5,
+    statusFn: v => (v >= 4.0 && v <= 10.0) ? 'good' : (v < 0 || v >= 13.0 ? 'danger' : 'warn'),
+    ruleText: '4~10% 유동성 우호 | <0% 긴축 쇼크 | ≥13% 디베이스먼트·2차 인플레',
+    desc: '미국 M2가 10%+ 가속 시 에브리씽 랠리·화폐가치 하락(김광석·유신익), 동시에 6개월~2년 시차로 2차 물가 스파이크 불씨(이선철).',
+    url: 'https://fred.stlouisfed.org/series/M2SL'
+  },
+  {
+    id: 'kr_m2', cat: 'liquidity', name: '한국 M2 시중 유동성 증가율 (YoY)', unit: '%', ticker: 'ECOS M2',
+    experts: ['김광석','김영익'],
+    val: 5.8, min: 0.0, max: 15.0, step: 0.2,
+    statusFn: v => v >= 3.5 ? 'good' : (v < 2.0 ? 'danger' : 'warn'),
+    ruleText: '≥3.5% 증시 우호(명목성장 상회) | 2~3.5% 중립 | <2% 유동성 위축',
+    desc: '김영익 베스트 5 지표. 명목 성장률(3%) 이상 증가 시 코스피 유동성 지지. 미국 M2가 한국을 역전하면 원/달러 안정화 기여(김광석).',
+    url: 'https://ecos.bok.or.kr/'
+  },
+  {
+    id: 'reserves', cat: 'liquidity', name: '연준 지급준비금 (Reserve Balances)', unit: '조$', ticker: 'WRESBAL',
+    experts: ['성상현','유신익'],
+    val: 3.15, min: 2.2, max: 4.2, step: 0.05,
+    statusFn: v => v >= 3.1 ? 'good' : (v <= 2.85 ? 'danger' : 'warn'),
+    ruleText: '≥3.1조$ 충분 | 2.85~3.1조$ 빠듯함 | ≤2.85조$ 유동성 배관 경색 경보',
+    desc: '성상현 핵심 유동성 배관 지표. TGA 잔고 증가·역레포 소진 상태에서 지준이 2.9조$ 아래로 내려가면 단기 자금시장 변동성 폭발.',
+    url: 'https://fred.stlouisfed.org/series/WRESBAL'
+  },
+  {
+    id: 'sofr_iorb', cat: 'liquidity', name: 'SOFR - IORB 자금시장 스프레드', unit: 'bp', ticker: 'SOFR - IORB',
+    experts: ['성상현','마경환'],
+    val: 4, min: -10, max: 40, step: 1,
+    statusFn: v => v <= 5 ? 'good' : (v >= 15 ? 'danger' : 'warn'),
+    ruleText: '≤5bp 정상 | 5~15bp 자금 압박 | ≥15bp 레포 경색·SRF 가동 경보',
+    desc: '단기 자금시장 배관 균열을 가장 빠르게 포착(성상현). 국내 CP-통안 금리차(61bp)와 함께 유동성 쇼크 선행 점검(마경환).',
+    url: 'https://fred.stlouisfed.org/series/SOFR'
+  },
+  {
+    id: 'stablecoin', cat: 'liquidity', name: '스테이블코인 시가총액', unit: '십억$', ticker: 'USDT+USDC',
+    experts: ['김광석','성상현','유신익'],
+    val: 235, min: 100, max: 500, step: 5,
+    statusFn: v => v >= 220 ? 'good' : (v <= 170 ? 'danger' : 'warn'),
+    ruleText: '≥$220B 유동성·미단기국채 수요 확대 | 급증 시 통화승수·자산인플레',
+    desc: '지니어스 액트 이후 달러 24시간 결제망 및 미 단기국채 매입 주체(김광석·성상현). 급증 시 통화승수 확대·자산 인플레(유신익).',
+    url: 'https://defillama.com/stablecoins'
+  },
+
+  // --- 4. 실물 경기 · 선행지수 (6) ---
+  {
+    id: 'oecd_cli', cat: 'growth', name: 'OECD 경기선행지수 (한국·미국 CLI)', unit: 'pt', ticker: 'OECD CLI',
+    experts: ['김영익','성상현','유신익'],
+    val: 100.6, min: 96.0, max: 103.5, step: 0.1,
+    statusFn: v => v >= 100.2 ? 'good' : (v <= 99.3 ? 'danger' : 'warn'),
+    ruleText: '≥100.2 확장 국면 | 99.3~100.2 변곡·둔화 | ≤99.3 침체·방어 전환',
+    desc: '김영익 베스트 2 + 성상현·유신익 공통! 100pt 이상 상승 시 주식/경기민감 우호. 피크아웃·100 하회 시 방어주·채권으로 전술 이동.',
+    url: 'https://data-explorer.oecd.org/'
+  },
+  {
+    id: 'us_lei', cat: 'growth', name: '미국 콘퍼런스보드 선행지수 (LEI YoY)', unit: '%', ticker: 'US LEI',
+    experts: ['마경환'],
+    val: -3.2, min: -10.0, max: 8.0, step: 0.2,
+    statusFn: v => v >= 0 ? 'good' : (v <= -4.5 ? 'danger' : 'warn'),
+    ruleText: '≥0% 확장 | 0~-4.5% 둔화 | ≤-4.5% 6~12개월 내 경기침체 강력 예고',
+    desc: '마경환 핵심 침체 지표. 전년비 -5%~-9% 지속 시 과거 높은 확률로 경기침체 및 금리 인하 사이클 진입.',
+    url: 'https://www.conference-board.org/topics/us-leading-indicators'
+  },
+  {
+    id: 'us_unemp', cat: 'growth', name: '미국 실업률 (샴의 법칙 점검)', unit: '%', ticker: 'UNRATE',
+    experts: ['마경환','오건영'],
+    val: 4.2, min: 3.2, max: 7.5, step: 0.1,
+    statusFn: v => v <= 4.1 ? 'good' : (v >= 4.7 ? 'danger' : 'warn'),
+    ruleText: '≤4.1% 견조 | 4.1~4.7% 둔화 전환 | ≥4.7% 고용 냉각·침체 진입',
+    desc: '고용은 후행지표로 저점 대비 +0.5%p 이상 반등 시 침체 경보(마경환). 서민층 저축률 하락·연체율과 함께 확인(오건영).',
+    url: 'https://fred.stlouisfed.org/series/UNRATE'
+  },
+  {
+    id: 'kr_export', cat: 'growth', name: '한국 일평균 수출 증가율 (YoY)', unit: '%', ticker: '관세청 수출',
+    experts: ['홍춘욱','김영익','오건영'],
+    val: 7.5, min: -25.0, max: 35.0, step: 0.5,
+    statusFn: v => v >= 5.0 ? 'good' : (v < 0 ? 'danger' : 'warn'),
+    ruleText: '≥+5% 국장 회복·원화 지지 | 0~5% 둔화 | <0% 수출 역성장(경계)',
+    desc: '홍춘욱 프리즘 5대 변수 + 김영익 베스트 3(코스피 상관계수 0.86, 2개월 선행) + 오건영 경상흑자 핵심.',
+    url: 'https://unipass.customs.go.kr/'
+  },
+  {
+    id: 'kr_inv', cat: 'growth', name: '한국 제조업 재고순환지표 (출하-재고)', unit: '%p', ticker: 'KOSIS 재고순환',
+    experts: ['김영익'],
+    val: 1.9, min: -15.0, max: 15.0, step: 0.2,
+    statusFn: v => v > 0 ? 'good' : (v <= -3.0 ? 'danger' : 'warn'),
+    ruleText: '>0%p 재고 소진·제조업 회복 | -3~0%p 조정 | ≤-3%p 재고 누적(침체)',
+    desc: '김영익 베스트 4 지표. 출하 증가율이 재고 증가율을 상회(+전환)하면 제조업 경기 회복 및 수출주 강세 신호.',
+    url: 'https://kosis.kr/'
+  },
+  {
+    id: 'ism_price', cat: 'growth', name: '미국 ISM 제조업 PMI 물가지수', unit: 'pt', ticker: 'ISM Prices',
+    experts: ['이선철'],
+    val: 56.0, min: 35, max: 85, step: 0.5,
+    statusFn: v => v <= 50 ? 'good' : (v >= 60 ? 'danger' : 'warn'),
+    ruleText: '≤50 물가 안정 | 50~60 투입물가 압력 | ≥60 스태그플레이션 선행 경고',
+    desc: '실물 경기 둔화 속에서도 기업 투입 물가 압력이 50~60을 상회하는지 선행 확인(이선철).',
+    url: 'https://www.ismworld.org/'
+  },
+
+  // --- 5. 신용 · 위기 · 심리 (5) ---
+  {
+    id: 'vix', cat: 'credit', name: 'CBOE 공포지수 (VIX)', unit: 'pt', ticker: '^VIX',
+    experts: ['홍춘욱','마경환'],
+    val: 22.0, min: 10, max: 65, step: 0.5,
+    statusFn: v => v <= 20 ? 'good' : (v >= 30 ? 'danger' : 'warn'),
+    ruleText: '≤20 안정 | 20~30 경계 | ≥30 시스템 위기(엔캐리 청산·브라질 중단)',
+    desc: '홍춘욱 프리즘 핵심 변수. 30 돌파 후 40~50 급등 시 시스템 위기 및 엔캐리 청산 발동(엔화·국채·금 방어). 35 초과 시 브라질 되돌림(마경환).',
+    url: 'https://fred.stlouisfed.org/series/VIXCLS'
+  },
+  {
+    id: 'ai_cds', cat: 'credit', name: 'AI·네오클라우드 기업 CDS 프리미엄', unit: 'bp', ticker: 'AI CDS',
+    experts: ['홍춘욱','김학주','오건영','유신익'],
+    val: 280, min: 50, max: 800, step: 10,
+    statusFn: v => v <= 200 ? 'good' : (v >= 400 ? 'danger' : 'warn'),
+    ruleText: '≤200bp 안정 | 200~400bp 부채 CapEx 주의 | ≥400bp AI 신용위기 경보',
+    desc: '4인 공통 AI 버블·부도 위험 바로미터! 오라클·코어위브 등 AI 기업 CDS 400~500bp 돌파 시 부채 기반 데이터센터 부실화·금융위기 경고.',
+    url: 'https://www.worldgovernmentbonds.com/'
+  },
+  {
+    id: 'hy_spread', cat: 'credit', name: '미국 하이일드(HY) 신용스프레드', unit: '%p', ticker: 'BAMLH0A0HYM2',
+    experts: ['마경환','성상현'],
+    val: 3.6, min: 2.0, max: 10.0, step: 0.1,
+    statusFn: v => v <= 3.8 ? 'good' : (v >= 5.0 ? 'danger' : 'warn'),
+    ruleText: '≤3.8%p 신용 안정 | 3.8~5.0%p 경계 | ≥5.0%p 신용경색·위험자산 축소',
+    desc: '자금조달 시스템 균열과 CCC 이하 한계기업 부도 위험 측정(성상현·마경환). 5%p 돌파 시 주식 비중 축소 및 국채 이동.',
+    url: 'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'
+  },
+  {
+    id: 'kr_credit', cat: 'credit', name: '한국 회사채 스프레드 (AA-3Y - 국고3Y)', unit: '%p', ticker: 'ECOS Credit',
+    experts: ['김영익','마경환'],
+    val: 0.56, min: 0.2, max: 1.8, step: 0.02,
+    statusFn: v => v <= 0.60 ? 'good' : (v >= 0.85 ? 'danger' : 'warn'),
+    ruleText: '≤0.60%p 신용 안정 | 0.60~0.85%p 경계 | ≥0.85%p 국내 자금경색',
+    desc: '김영익 추가 핵심 지표. 0.60%p 이하 축소 시 국내 금융시장 신용위험 완화. 확대 시 크레딧 채권 회피·국고채 선호.',
+    url: 'https://ecos.bok.or.kr/'
+  },
+  {
+    id: 'cre_delinq', cat: 'credit', name: '미국 CRE 연체율 / 레버리지 위험', unit: '%', ticker: 'DRCRELEXFACBS',
+    experts: ['홍춘욱','마경환','오건영'],
+    val: 1.55, min: 0.5, max: 5.0, step: 0.05,
+    statusFn: v => v <= 1.2 ? 'good' : (v >= 2.0 ? 'danger' : 'warn'),
+    ruleText: '≤1.2% 안정 | 1.2~2.0% 지방은행 압박 | ≥2.0% 신용·부동산 쇼크',
+    desc: '고금리 장기화의 가장 약한 고리(상업용 부동산·지방은행 BTFP·마진뎁트 청산)를 통합 점검(마경환·홍춘욱·오건영).',
+    url: 'https://fred.stlouisfed.org/series/DRCRELEXFACBS'
+  },
+
+  // --- 6. 환율 · 밸류에이션 · AI 사이클 (5) ---
+  {
+    id: 'dxy', cat: 'fxval', name: '미국 달러 인덱스 (DXY)', unit: 'pt', ticker: 'DTWEXBGS / DXY',
+    experts: ['홍춘욱','김광석','김영익','이선철'],
+    val: 105.5, min: 88, max: 118, step: 0.5,
+    statusFn: v => v <= 101 ? 'good' : (v >= 106 ? 'danger' : 'warn'),
+    ruleText: '≤101 달러 약세(이머징·원자재 우호) | 101~106 중립 | ≥106 유동성 축소',
+    desc: '홍춘욱 프리즘 핵심 변수. 강달러 지속 시 글로벌 유동성 축소. 반대로 유가·금 강세 속 달러 약세 전환은 스태그플레이션 프라이싱(이선철).',
+    url: 'https://kr.investing.com/indices/usdollar'
+  },
+  {
+    id: 'usdkrw', cat: 'fxval', name: '원/달러 환율 (USD/KRW)', unit: '원', ticker: 'USD/KRW',
+    experts: ['김광석','김영익','마경환','오건영','유신익'],
+    val: 1365, min: 1150, max: 1550, step: 5,
+    statusFn: v => v <= 1340 ? 'good' : (v >= 1420 ? 'danger' : 'warn'),
+    ruleText: '≤1,340원 안정(미단기채 환노출 분할) | 1,340~1,420원 경계 | ≥1,420원 외인 이탈',
+    desc: '5인 공통 지표. 1,310~1,340원대는 미국 단기채 환노출 분할 구간(마경환)이자 외인 수급 개선 구간(김영익·김광석). 급등 시 환플레이션 경계(유신익).',
+    url: 'https://kr.investing.com/currencies/usd-krw'
+  },
+  {
+    id: 'usdjpy', cat: 'fxval', name: '엔/달러 환율 (USD/JPY)', unit: '엔', ticker: 'USD/JPY',
+    experts: ['홍춘욱','김영익','오건영'],
+    val: 159.5, min: 120, max: 170, step: 0.5,
+    statusFn: v => (v >= 145 && v <= 162) ? 'warn' : (v < 140 ? 'danger' : 'good'),
+    ruleText: '≥158엔 초약세(엔화 보험 분할매수) | ≤140엔 엔캐리 급청산 경보',
+    desc: '홍춘욱 수비수(엔화 보험) 핵심 지표. 160엔대 초약세 시 소액 분할 매수, 엔화 초강세 급전환 시 3.3~4조$ 엔캐리 청산·글로벌 변동성 경보.',
+    url: 'https://kr.investing.com/currencies/usd-jpy'
+  },
+  {
+    id: 'kospi_pbr', cat: 'fxval', name: '코스피 PBR (주가순자산비율)', unit: '배', ticker: 'KOSPI PBR',
+    experts: ['홍춘욱','김영익'],
+    val: 0.92, min: 0.65, max: 2.5, step: 0.02,
+    statusFn: v => v <= 0.95 ? 'good' : (v >= 1.45 ? 'danger' : 'warn'),
+    ruleText: '≤0.95배 절대 저평가(분할매수) | 0.95~1.45배 적정 | ≥1.45배 과열(리밸런싱)',
+    desc: '홍춘욱·김영익 공통 저평가 척도! 0.7~0.9배 구간은 역사적 저평가 매수 기회, 1.24배 초과~2.2배 도달 시 기계적 매도 리밸런싱.',
+    url: 'http://data.krx.co.kr/'
+  },
+  {
+    id: 'sp500_pe', cat: 'fxval', name: 'S&P 500 선행 PER (밸류 부담)', unit: '배', ticker: 'S&P 500 P/E',
+    experts: ['김광석','김학주','성상현','오건영','유신익','이선철'],
+    val: 23.5, min: 13.0, max: 32.0, step: 0.5,
+    statusFn: v => v <= 18.5 ? 'good' : (v >= 24.0 ? 'danger' : 'warn'),
+    ruleText: '≤18.5배 매력 | 18.5~24배 고평가 부담 | ≥24배 일드갭 역전·멀티플 축소 위험',
+    desc: '이익수익률(1/PER)이 미 10년물 금리 대비 프리미엄을 못 주면 멀티플 축소 압력(이선철·성상현). AI CapEx 수익성 증명 여부가 관건(오건영·유신익).',
+    url: 'https://www.multpl.com/s-p-500-pe-ratio'
+  }
+];
+
+// ============================================================
+// 2. 9대 통합 자산군 & 국면별 / 전문가별 목표 비중 매트릭스
+// ============================================================
+const ASSETS = [
+  { id: 'kr_eq', name: '한국 주식 (저평가·수출)', role: '공격', color: '#3b82f6', tip: 'KODEX/TIGER 200, 저PBR 지주·가치주 (ISA·일반계좌)' },
+  { id: 'us_ai', name: '미국 성장·AI·전력인프라', role: '공격', color: '#06b6d4', tip: 'S&P500·나스닥·GRID/XLU·광통신/전력 (연금저축·직투)' },
+  { id: 'us_div', name: '미국 배당·가치·경기방어', role: '공격', color: '#8b5cf6', tip: '미국배당다우존스(SCHD)·헬스케어·필수소비재 (ISA·연금)' },
+  { id: 'us_bond', name: '미국 국채 (중·장기)', role: '방어', color: '#10b981', tip: '미 국채 저쿠폰 직접투자 / TLT·IEF ETF (연금·직투)' },
+  { id: 'kr_br_bond', name: '한국 국고채 · 브라질 국채', role: '방어', color: '#14b8a6', tip: '국고 3·5·10·30년 계단식 / 브라질 비과세 채권 (직투)' },
+  { id: 'cash', name: '초단기채 · 현금 · MMF', role: '방어', color: '#64748b', tip: '미국 3~6개월 T-Bills(SGOV)·국내 MMF/CMA (비상실탄)' },
+  { id: 'gold', name: '금 · 은 (귀금속 헤지)', role: '방어', color: '#f59e0b', tip: 'KRX 금현물 전용계좌(비과세) / ACE KRX금현물' },
+  { id: 'comm', name: '원자재 · 에너지 · 구리', role: '공격', color: '#ef4444', tip: '원유/에너지 ETF·구리(COPX/FCX)·인프라 실물' },
+  { id: 'fx_alt', name: '외화(엔화·달러) · 디지털대안', role: '방어', color: '#ec4899', tip: '일본 엔화 ETF/예금(보험)·달러예금·비트코인/스테이블 인프라' }
+];
+
+// 4대 경제 국면별 최적 자산배분 (%)
+const REGIME_ALLOC = {
+  soft:        { kr_eq: 18, us_ai: 24, us_div: 16, us_bond: 14, kr_br_bond: 8,  cash: 8,  gold: 6,  comm: 3,  fx_alt: 3 },
+  liquidity:   { kr_eq: 14, us_ai: 28, us_div: 10, us_bond: 6,  kr_br_bond: 6,  cash: 4,  gold: 10, comm: 12, fx_alt: 10 },
+  stagflation: { kr_eq: 8,  us_ai: 6,  us_div: 14, us_bond: 4,  kr_br_bond: 6,  cash: 26, gold: 18, comm: 14, fx_alt: 4 },
+  recession:   { kr_eq: 5,  us_ai: 6,  us_div: 8,  us_bond: 26, kr_br_bond: 16, cash: 16, gold: 13, comm: 0,  fx_alt: 10 }
+};
+
+// 9인 전문가별 대표 포트폴리오 비중 (%)
+const EXPERT_PROFILES = [
+  {
+    id: 'hong', name: '홍춘욱', title: '프리즘 모델 · 투자 4·5분법',
+    stance: '공격수 60% + 수비수 40% 시나리오 균형',
+    bull: '한국 저PBR(0.7~0.9), 미국 배당다우존스(유가헷지), 미 국채(5%+), 금, 엔화 보험',
+    bear: 'AI 레버리지 과열(마진뎁트·CDS), 원화 나홀로 강세',
+    alloc: { kr_eq: 15, us_ai: 20, us_div: 25, us_bond: 20, kr_br_bond: 0, cash: 0, gold: 12, comm: 0, fx_alt: 8 },
+    fitFn: r => r.soft * 0.4 + r.recession * 0.35 + r.stagflation * 0.25
+  },
+  {
+    id: 'kwang', name: '김광석', title: '유동성 랠리 & AI 전력 병목',
+    stance: '디베이스먼트 대비 현금 축소 · 실물/AI 전력 집중',
+    bull: '미국 전력 인프라(GRID·XLU·원전·가스), 피지컬 AI, 금·코인 순환매, 중국/서울 부동산',
+    bear: '현금 장기 보유(구매력 하락), 중동발 유가 폭등 시 전제 훼손',
+    alloc: { kr_eq: 10, us_ai: 35, us_div: 5, us_bond: 5, kr_br_bond: 5, cash: 5, gold: 10, comm: 10, fx_alt: 15 },
+    fitFn: r => r.liquidity * 0.65 + r.soft * 0.35
+  },
+  {
+    id: 'young', name: '김영익', title: '한국 선행 베스트 5 · 저평가+장기채',
+    stance: '미·일 고평가 축소 → 한국/중국 저평가 + 장기채·엔화',
+    bull: '한국 코스피(저평가·수출주도), 장기 국채(30년물), 일본 엔화, 분산 투자',
+    bear: '미국 증시 고평가, 빚투·몰빵 레버리지',
+    alloc: { kr_eq: 25, us_ai: 8, us_div: 10, us_bond: 15, kr_br_bond: 20, cash: 10, gold: 5, comm: 0, fx_alt: 7 },
+    fitFn: r => r.soft * 0.55 + r.recession * 0.45
+  },
+  {
+    id: 'hak', name: '김학주', title: '디플레 쇼크(장기채) + AI 핵심 병목',
+    stance: '2027 AI 전력/신용위기 대비 미 30년채 + 독점 병목 기술',
+    bull: '미국 30년 국채(TLT), 광통신·High-NA EUV(ASML)·송전망(HVDC)·원전·양자·구리/희토류',
+    bear: '인플레 고착화 과신, 전력 병목에 노출된 일반 데이터센터',
+    alloc: { kr_eq: 5, us_ai: 30, us_div: 5, us_bond: 30, kr_br_bond: 5, cash: 10, gold: 0, comm: 15, fx_alt: 0 },
+    fitFn: r => r.recession * 0.6 + r.soft * 0.25 + r.liquidity * 0.15
+  },
+  {
+    id: 'ma', name: '마경환', title: '2027 4단계 채권 듀레이션 로드맵',
+    stance: '신호 기반 계단식 국고채 · 미 국채 · 브라질 3단계',
+    bull: '한국 국고채(3·5→10→30년), 미국 국채(바벨→연장), 브라질 채권(5.75 엄수)',
+    bear: '금리 인하 기대만으로 장기물 올인, 손절/중단 기준선 미설정',
+    alloc: { kr_eq: 5, us_ai: 5, us_div: 10, us_bond: 30, kr_br_bond: 35, cash: 10, gold: 5, comm: 0, fx_alt: 0 },
+    fitFn: r => r.recession * 0.55 + r.soft * 0.45
+  },
+  {
+    id: 'sung', name: '성상현', title: '유동성 배관 & AI 2차 사이클',
+    stance: '지준·TGA·레포 배관 추적 + AI 인프라→소프트웨어/생산성 전환',
+    bull: 'AI 2차 수혜(소프트웨어·피지컬AI), 동일가중(RSP)·가치주 로테이션, 스테이블코인 인프라',
+    bear: '지준 2.9조$ 하회·SOFR 급등 배관 경색, 1차 AI 인프라 과열',
+    alloc: { kr_eq: 10, us_ai: 25, us_div: 20, us_bond: 10, kr_br_bond: 5, cash: 10, gold: 8, comm: 5, fx_alt: 7 },
+    fitFn: r => r.liquidity * 0.45 + r.soft * 0.4 + r.stagflation * 0.15
+  },
+  {
+    id: 'oh', name: '오건영', title: '자금 부족 시대 균형 · 현금흐름',
+    stance: '현금 버퍼 20% + 현금흐름 + K자 상단 성장 + 채권 바벨',
+    bull: '미국·AI 우량성장(35%), 현금/MMF(20%), 배당·이표채(15%), 국채 바벨(15%), 달러(10%), 금(5%)',
+    bear: '특정 테마 올인, 초장기채 금리인하 단일 베팅',
+    alloc: { kr_eq: 5, us_ai: 30, us_div: 15, us_bond: 10, kr_br_bond: 5, cash: 20, gold: 5, comm: 0, fx_alt: 10 },
+    fitFn: r => r.stagflation * 0.35 + r.soft * 0.35 + r.recession * 0.3
+  },
+  {
+    id: 'yoo', name: '유신익', title: '트럼프 유동성 · 금리발작 전술배분',
+    stance: '기본형 3:3:3:1 — AI 선별 + 저평가 가치/소비 + 채권 + 달러현금',
+    bull: '저평가 가치주(K뷰티·고부가화학·지주사), 구리(금보다 선호), 금리발작 피크 시 국채 분할',
+    bear: '부채 기반 AI CapEx 맹목적 추격, 한국 부동산·원화 약세 노출',
+    alloc: { kr_eq: 15, us_ai: 20, us_div: 15, us_bond: 15, kr_br_bond: 10, cash: 10, gold: 0, comm: 10, fx_alt: 5 },
+    fitFn: r => r.liquidity * 0.35 + r.stagflation * 0.35 + r.soft * 0.3
+  },
+  {
+    id: 'lee', name: '이선철', title: '스태그플레이션 & 텀프리미엄 정상화',
+    stance: '텀프리미엄 +45bp 전 장기채·성장주 보류 → 초단기채·에너지·금',
+    bull: '미국 초단기채(T-Bills 40%), 에너지·원유(25%), 금·은(25%), 저평가 신흥·가치(10%)',
+    bear: '미국 장기국채(베어 스티프닝 위험), 고PER 미국 성장주',
+    alloc: { kr_eq: 10, us_ai: 0, us_div: 0, us_bond: 0, kr_br_bond: 0, cash: 40, gold: 25, comm: 25, fx_alt: 0 },
+    fitFn: r => r.stagflation * 0.8 + r.liquidity * 0.2
+  }
+];
+
+// 시나리오 프리셋 5종
+const PRESETS = {
+  current: {
+    wti:78.5, us_cpi:2.9, bei10:2.38, gold:2720, copper:4.35,
+    us10y:4.95, us2y:4.55, us_spread:0.40, term_prem:0.35, kr_spread:0.35, kr3y:3.74, usd_brl:5.72,
+    us_m2:5.5, kr_m2:5.8, reserves:3.15, sofr_iorb:4, stablecoin:235,
+    oecd_cli:100.6, us_lei:-3.2, us_unemp:4.2, kr_export:7.5, kr_inv:1.9, ism_price:56.0,
+    vix:22.0, ai_cds:280, hy_spread:3.6, kr_credit:0.56, cre_delinq:1.55,
+    dxy:105.5, usdkrw:1365, usdjpy:159.5, kospi_pbr:0.92, sp500_pe:23.5
+  },
+  soft: {
+    wti:66.0, us_cpi:2.2, bei10:2.15, gold:2550, copper:4.65,
+    us10y:4.05, us2y:3.65, us_spread:0.40, term_prem:0.55, kr_spread:0.45, kr3y:3.15, usd_brl:5.20,
+    us_m2:6.5, kr_m2:6.2, reserves:3.35, sofr_iorb:2, stablecoin:260,
+    oecd_cli:101.4, us_lei:1.2, us_unemp:3.9, kr_export:12.5, kr_inv:4.2, ism_price:49.0,
+    vix:15.5, ai_cds:140, hy_spread:3.1, kr_credit:0.48, cre_delinq:1.10,
+    dxy:100.0, usdkrw:1310, usdjpy:148.0, kospi_pbr:0.88, sp500_pe:20.0
+  },
+  liquidity: {
+    wti:74.0, us_cpi:2.6, bei10:2.42, gold:2950, copper:5.30,
+    us10y:4.20, us2y:3.50, us_spread:0.70, term_prem:0.50, kr_spread:0.55, kr3y:3.25, usd_brl:5.10,
+    us_m2:13.5, kr_m2:7.5, reserves:3.60, sofr_iorb:1, stablecoin:360,
+    oecd_cli:101.8, us_lei:2.5, us_unemp:3.8, kr_export:14.0, kr_inv:5.5, ism_price:54.0,
+    vix:16.0, ai_cds:150, hy_spread:2.9, kr_credit:0.45, cre_delinq:1.05,
+    dxy:97.5, usdkrw:1290, usdjpy:146.0, kospi_pbr:1.05, sp500_pe:25.0
+  },
+  stagflation: {
+    wti:96.0, us_cpi:3.9, bei10:2.78, gold:3250, copper:4.10,
+    us10y:5.55, us2y:4.85, us_spread:0.70, term_prem:1.15, kr_spread:0.10, kr3y:4.05, usd_brl:5.90,
+    us_m2:9.0, kr_m2:3.2, reserves:2.95, sofr_iorb:12, stablecoin:240,
+    oecd_cli:99.5, us_lei:-4.0, us_unemp:4.4, kr_export:1.0, kr_inv:-2.0, ism_price:68.0,
+    vix:26.5, ai_cds:350, hy_spread:4.4, kr_credit:0.72, cre_delinq:1.85,
+    dxy:102.0, usdkrw:1440, usdjpy:155.0, kospi_pbr:0.85, sp500_pe:25.5
+  },
+  recession: {
+    wti:54.0, us_cpi:1.8, bei10:1.85, gold:2880, copper:3.35,
+    us10y:3.55, us2y:3.80, us_spread:-0.25, term_prem:0.20, kr_spread:-0.15, kr3y:2.85, usd_brl:6.10,
+    us_m2:1.0, kr_m2:2.2, reserves:2.70, sofr_iorb:22, stablecoin:185,
+    oecd_cli:98.2, us_lei:-7.2, us_unemp:5.3, kr_export:-11.0, kr_inv:-6.5, ism_price:43.0,
+    vix:41.0, ai_cds:540, hy_spread:6.4, kr_credit:1.05, cre_delinq:2.80,
+    dxy:108.5, usdkrw:1465, usdjpy:136.0, kospi_pbr:0.74, sp500_pe:17.5
+  }
+};
+
+// 핵심 논쟁 4선
+const DEBATES = [
+  {
+    title: '① 미국 장기 국채(TLT·30년): 지금 매수 vs 진입 보류?',
+    sideA: { label: '매수·분할 확대 (김학주·마경환·홍춘욱·김영익)', text: '미 10년물 5% 부근은 주식 대비 매력 구간. 경기 둔화·디플레 쇼크 및 금리 인하 사이클 진입 시 최고의 수비수.' },
+    sideB: { label: '진입 보류·단기채 선호 (이선철·오건영)', text: '텀 프리미엄(+45bp 미만) 정상화와 만성 재정적자·2차 인플레로 장기금리 하방 경직. 초단기채(T-Bills) 및 바벨 전략이 안전.' },
+    check: '검증 지표: 미 10년물 금리(DGS10), 텀 프리미엄(THREEFYTP10), BEI(T10YIE)'
+  },
+  {
+    title: '② 현금 비중: 최대한 줄여라 vs 20~40% 확보하라?',
+    sideA: { label: '현금 축소 (김광석)', text: '재정 지배와 통화량 확대(디베이스먼트)로 현금 구매력 지속 하락. 주식·전력인프라·금·코인 등 자산으로 전환 필수.' },
+    sideB: { label: '현금·초단기채 버퍼 확보 (오건영·이선철)', text: '자금 부족 시대와 변동성 급락장에서 저가 매수 실탄 및 고금리 단기 이자 수취를 위해 20~40% 유동성 버퍼 필수.' },
+    check: '검증 지표: 미국 M2 증가율, 연준 지급준비금, VIX 공포지수'
+  },
+  {
+    id: 'd3', title: '③ AI 투자: 신용위기·버블 경계 vs 전력·2차 사이클 기회?',
+    sideA: { label: '전력 병목·2차 사이클 집중 (김광석·성상현·김학주)', text: 'AI 병목이 반도체에서 전력망·광통신·원전·피지컬 AI·소프트웨어로 이동. 독점 병목 자산은 폭락장에서도 생존.' },
+    sideB: { label: '부채 CapEx·수익성 검증 경계 (홍춘욱·오건영·유신익)', text: '하이퍼스케일러·네오클라우드의 부채 조달 확대와 AI 기업 CDS 급등 시 2027년 신용위기·±30% 변동성 경계.' },
+    check: '검증 지표: AI 기업 CDS 프리미엄, S&P500 PER, 구리 가격'
+  },
+  {
+    title: '④ 한국 증시(코스피): 절대 저평가 매수 vs 구조적 저성장 경계?',
+    sideA: { label: '저평가 분할매수 (김영익·홍춘욱·유신익)', text: '코스피 PBR 0.7~0.9배, 명목 GDP 대비 저평가 및 수출·재고순환 개선 시 강한 반등. 고부가 화학·K뷰티·지주사 선호.' },
+    sideB: { label: '구조적 리스크 분산 (오건영·김학주)', text: '잠재성장률 하락, 가계부채(GDP 100%+), 반도체 쏠림과 외인 이탈 구조 감안해 달러·미국 자산과 반드시 통화 분산.' },
+    check: '검증 지표: 코스피 PBR, 한국 일평균 수출, 원/달러 환율, OECD CLI'
+  }
+];
+
+// 체크리스트 (오건영 6대 원칙 + 마경환 10대 채권 체크리스트)
+const CHECKLIST = [
+  { id: 'c1', group: '투자원칙 (오건영)', title: '쏠림 경계 — 특정 섹터·테마 올인 및 단기 순환매 추종 금지' },
+  { id: 'c2', group: '투자원칙 (오건영)', title: '현금 확보 — 급락장 저가 매수 실탄(현금·MMF·단기채) 버퍼 유지' },
+  { id: 'c3', group: '투자원칙 (오건영)', title: '현금흐름 — 배당·이표채 등 정기 현금흐름 자산 편입' },
+  { id: 'c4', group: '투자원칙 (오건영)', title: '채권 바벨 — 초장기채 단일 베팅 지양, 단기+장기 바벨 운용' },
+  { id: 'c5', group: '투자원칙 (오건영)', title: '예금·대출 — 금리 상승기(단기예금·고정금리) / 하락기(장기예금·변동금리)' },
+  { id: 'c6', group: '투자원칙 (오건영)', title: '시장 복기 — 급락장·변동성 국면마다 심리와 대응 기록 복기' },
+  { id: 'c7', group: '채권 10대 점검 (마경환)', title: '① 투자 기간 — 자금 필요 시점보다 채권 만기가 길지 않은가?' },
+  { id: 'c8', group: '채권 10대 점검 (마경환)', title: '② 금리 위험 — 금리 +1%p 상승 시 예상 손실(-듀레이션×Δ금리)을 아는가?' },
+  { id: 'c9', group: '채권 10대 점검 (마경환)', title: '③ 신용 위험 — 발행자 신용등급과 상환 순위를 확인했는가?' },
+  { id: 'c10', group: '채권 10대 점검 (마경환)', title: '④ 실질 수익 — 세금·수수료·환전비용 차감 후 세후 수익률을 계산했는가?' },
+  { id: 'c11', group: '채권 10대 점검 (마경환)', title: '⑤ 환율 위험 — 해외채권 환헤지 비율과 환율 ±10% 변동 손익을 점검했는가?' },
+  { id: 'c12', group: '채권 10대 점검 (마경환)', title: '⑥ 보유 목적 — 만기 보유(신용위험)인지 중도 매도(듀레이션)인지 정했는가?' },
+  { id: 'c13', group: '채권 10대 점검 (마경환)', title: '⑦ 유동성 — 급전 필요 시 호가 스프레드 부담 없이 매도 가능한가?' },
+  { id: 'c14', group: '채권 10대 점검 (마경환)', title: '⑧ 상품 구조 — 개별 채권 vs ETF(만기 유무·보수) 차이를 이해했는가?' },
+  { id: 'c15', group: '채권 10대 점검 (마경환)', title: '⑨ 분할 매수 — 금리 레벨과 통화정책 신호에 따라 3단계 이상 분할하는가?' },
+  { id: 'c16', group: '채권 10대 점검 (마경환)', title: '⑩ 손절·중단 — 중단 기준선(국고3년 3.85%, 브라질 5.75 헤알 등)을 정했는가?' }
+];
+
+// 9대 자산군별 국내 상장 vs 미국 본토 대표 ETF 비교 데이터
+const ETF_COMPARE = [
+  {
+    assetId: 'kr_eq',
+    kr: '<strong>KODEX 200 / TIGER 200 / ACE 200</strong> (연 0.01~0.15%)<br><span class="card-sub">고배당·가치: PLUS 고배당주, KODEX 코리아밸류업</span>',
+    us: '<strong>EWY</strong> (iShares MSCI South Korea, 연 0.59%)<br><span class="card-sub">한국 투자자는 국내 상장 ETF가 보수·세금 압도적 유리</span>',
+    diff: '국내 주식 매매차익 비과세 혜택을 위해 국내 상장 저보수 코스피200 또는 밸류업/고배당 ETF 활용.',
+    acct: '일반계좌 (차익 비과세)<br>ISA (배당 비과세·분리과세)'
+  },
+  {
+    assetId: 'us_ai',
+    kr: '<strong>TIGER·KODEX·ACE 미국S&P500 / 나스닥100</strong> (연 0.007~0.07%)<br><span class="card-sub">전력·AI: KODEX 미국AI전력핵심인프라, SOL 미국AI전력인프라</span>',
+    us: '<strong>VOO / IVV / QQQM</strong> (연 0.03~0.15%)<br><span class="card-sub">전력·인프라: GRID(0.57%), XLU(0.09%), UTES(0.49%), PAVE(0.47%)</span>',
+    diff: '지수 추종은 국내·미국 모두 초저보수. 세액공제·과세이연은 국내 상장(연금/ISA), 전력·광통신 세부 테마는 미국 본토 선택 폭이 넓음.',
+    acct: '연금저축 · IRP · ISA (국내상장)<br>해외주식 직투 (연 250만원 공제)'
+  },
+  {
+    assetId: 'us_div',
+    kr: '<strong>ACE·SOL·TIGER 미국배당다우존스</strong> (연 0.01~0.05%)<br><span class="card-sub">방어주: KODEX 미국S&P500헬스케어</span>',
+    us: '<strong>SCHD</strong> (연 0.06%) · <strong>VIG</strong> (연 0.06%)<br><span class="card-sub">방어 섹터: XLV(헬스케어), XLP(필수소비재, 연 0.09%)</span>',
+    diff: '한국판 SCHD는 월배당 구조로 현금흐름 관리에 유리(홍춘욱 유가·인플레 헷지 핵심). 단, 외국납부세액 공제 개편에 따른 계좌별 과세 확인 필요.',
+    acct: 'ISA · 연금저축 (월배당 재투자)<br>일반 직투 (분리과세·달러 수취)'
+  },
+  {
+    assetId: 'us_bond',
+    kr: '<strong>ACE·TIGER 미국30년국채액티브(H)</strong> (연 0.05~0.15%)<br><span class="card-sub">중기: KODEX 미국채10년선물</span>',
+    us: '<strong>TLT</strong> (20년+, 연 0.15%) · <strong>IEF</strong> (7~10년, 연 0.15%)<br><span class="card-sub">저쿠폰 미국 국채 직접투자 (자본차익 비과세)</span>',
+    diff: '환헤지(H) 상품은 한·미 금리차만큼 헤지 비용 발생. 금리 하락 시 자본차익 극대화 및 절세는 저쿠폰 미 국채 직접투자 또는 환노출 ETF 유리.',
+    acct: '직접투자 (채권 매매차익 비과세)<br>연금저축 · IRP (국내상장 ETF)'
+  },
+  {
+    assetId: 'kr_br_bond',
+    kr: '<strong>KODEX 국고채3년 / ACE 국고채10년 / KBSTAR KIS국고채30년Enhanced</strong> (연 0.05~0.15%)<br><span class="card-sub">개별 국고채 계단식(3·5→10→30년) 직접 매수</span>',
+    us: '<strong>브라질 국채 직접투자</strong> (증권사 장외채권)<br><span class="card-sub">한·브라질 조세협약: 이자·매매차익·환차익 비과세</span>',
+    diff: '국고채는 마경환 3단계 계단식(듀레이션 3년 ±2.8% vs 30년 ±18.5%) 적용. 브라질 채권은 USD/BRL 5.75 되돌림 규칙 및 환헤지 비율 엄수.',
+    acct: '일반계좌 직접투자 (차익·브라질 비과세)<br>IRP 안전자산 30% 한도 활용'
+  },
+  {
+    assetId: 'cash',
+    kr: '<strong>KODEX CD금리액티브 / TIGER KOFR금리액티브 / RISE 머니마켓액티브</strong> (연 0.02~0.05%)<br><span class="card-sub">증권사 CMA · 발행어음 · MMF</span>',
+    us: '<strong>SGOV</strong> (0~3개월 T-Bills, 연 0.09%) · <strong>BIL</strong> (연 0.14%)<br><span class="card-sub">이선철 스태그플레이션 핵심 방어(40%)</span>',
+    diff: '듀레이션 리스크 거의 없이 단기 고금리 수취 + 급락장 저가 매수 실탄. 원화 실탄은 국내 파킹 ETF, 달러 실탄은 SGOV로 통화 분산.',
+    acct: 'ISA · IRP (대기자금 파킹)<br>해외주식 계좌 (달러 실탄 SGOV)'
+  },
+  {
+    assetId: 'gold',
+    kr: '<strong>KRX 금현물 전용계좌</strong> (수수료 약 0.3%, 보수 0%)<br><span class="card-sub">ETF: ACE KRX금현물 (연 0.50%), KODEX 골드선물(H)</span>',
+    us: '<strong>GLDM</strong> (연 0.10%) · <strong>IAU</strong> (연 0.25%) · <strong>SLV</strong> (은, 연 0.50%)<br><span class="card-sub">GLD(연 0.40%)보다 장기 보유는 GLDM 저보수 유리</span>',
+    diff: 'KRX 금현물 계좌는 매매차익·배당소득세 완전 비과세(단, 국내 김치프리미엄 과열 시 점검). 연금계좌에서는 ACE KRX금현물 활용.',
+    acct: 'KRX 금현물 계좌 (최우선 비과세)<br>연금저축 · IRP (ACE KRX금현물)'
+  },
+  {
+    assetId: 'comm',
+    kr: '<strong>KODEX 구리선물(H) / KODEX WTI원유선물(H)</strong> (연 0.35~0.68%)<br><span class="card-sub">롤오버 비용 주의 · 단기/중기 전술 활용</span>',
+    us: '<strong>XLE</strong> (미 에너지주, 연 0.09%) · <strong>COPX</strong> (구리 채굴, 연 0.65%)<br><span class="card-sub">개별 대표: FCX(구리), MP(희토류) · USO(원유)</span>',
+    diff: '원자재 선물 ETF는 장기 보유 시 롤오버 비용 발생 가능. 장기 인플레·AI 인프라 대응은 에너지/구리 기업 ETF(XLE·COPX)가 유리.',
+    acct: '해외주식 직투 (XLE · COPX)<br>ISA (국내상장 원자재 ETF)'
+  },
+  {
+    assetId: 'fx_alt',
+    kr: '<strong>TIGER 일본엔선물 / RISE 미국달러선물</strong> (연 0.25%)<br><span class="card-sub">은행 외화예금 (엔화·달러 분할 매수)</span>',
+    us: '<strong>FXY</strong> (엔화, 연 0.40%) · <strong>IBIT / FBTC</strong> (비트코인 현물, 연 0.25%)<br><span class="card-sub">스테이블코인·결제 인프라 관련주</span>',
+    diff: '엔화는 시스템 위기(엔캐리 청산) 보험 자산(홍춘욱). 외화예금 환차익은 비과세이나 환전 스프레드 우대 확인 필수.',
+    acct: '은행/증권 외화예금 (환차익 비과세)<br>일반계좌 (엔선물·달러선물 ETF)'
+  }
+];
+
+// 통합 ETF · 개별 종목 (김광석 + 김학주 중복 통합)
+const STOCKS = [
+  // 전력인프라 ETF (김광석)
+  { ticker:'GRID', name:'First Trust Smart Grid ETF', theme:'전력인프라 ETF', src:'김광석', point:'변압기·개폐기 등 전력망 장비 병목 집중 (이튼·슈나이더·콴타)' },
+  { ticker:'PAVE', name:'Global X U.S. Infrastructure', theme:'전력인프라 ETF', src:'김광석', point:'미국 내 건설·시공·전력 인프라 장비 전반 투자' },
+  { ticker:'XLU', name:'Utilities Select Sector SPDR', theme:'전력인프라 ETF', src:'김광석', point:'미국 대형 유틸리티·안정적 배당 (NEE·DUK·SO·CEG)' },
+  { ticker:'UTES', name:'Virtus Reaves Utilities ETF', theme:'전력인프라 ETF', src:'김광석', point:'AI 데이터센터 수혜 전력주·IPP 중심 액티브 운용' },
+  { ticker:'VPU', name:'Vanguard Utilities ETF', theme:'전력인프라 ETF', src:'김광석', point:'저보수로 미국 유틸리티 섹터 전반 분산 투자' },
+  // AI 인프라·전력·원전·가스 (김광석+김학주 중복 통합)
+  { ticker:'CEG', name:'컨스텔레이션 에너지', theme:'AI 인프라·전력', src:'김광석 · 김학주', point:'빅테크(MS 등) 장기 원전 전력 공급 계약 대표주' },
+  { ticker:'GEV', name:'GE 버노바 (GE Vernova)', theme:'AI 인프라·전력', src:'김광석 · 김학주', point:'송전망 연결 지연 우회용 현장 발전 가스터빈·전력기기' },
+  { ticker:'PWR', name:'콴타 서비스 (Quanta)', theme:'AI 인프라·전력', src:'김광석', point:'송전선·변전소 등 미국 전력망 확충 시공 핵심 수혜주' },
+  { ticker:'TLN', name:'탈렌 에너지 (Talen)', theme:'AI 인프라·전력', src:'김광석', point:'아마존 등 빅테크와 원전 기반 데이터센터 전력 계약' },
+  { ticker:'NEE', name:'넥스트에라 에너지', theme:'AI 인프라·전력', src:'김광석', point:'미국 최대급 전력 유틸리티·데이터센터 전력 공급 확대' },
+  { ticker:'BE', name:'블룸 에너지 (Bloom)', theme:'AI 인프라·전력', src:'김광석', point:'데이터센터 오프그리드/BTM 현장 전력 공급 연료전지' },
+  { ticker:'WMB', name:'윌리엄스 (Williams)', theme:'AI 인프라·전력', src:'김광석', point:'데이터센터 현장 발전용 천연가스 파이프라인 인프라' },
+  { ticker:'5802.T', name:'스미토모 전기공업', theme:'AI 인프라·전력', src:'김학주', point:'초고압 직류 송전(HVDC)·해저케이블 송전망 핵심' },
+  { ticker:'CCJ', name:'카메코 (Cameco)', theme:'AI 인프라·전력', src:'김학주', point:'원전 확대 수혜 글로벌 우라늄 채굴·공급 선도주' },
+  { ticker:'SMR / OKLO', name:'뉴스케일 · 오클로', theme:'AI 인프라·전력', src:'김학주', point:'금리 하락·보조금 확대 시 SMR/MMR 턴어라운드 수혜' },
+  { ticker:'034020.KS', name:'두산에너빌리티', theme:'AI 인프라·전력', src:'김학주', point:'글로벌 원전·SMR 주기기 및 가스터빈 핵심 제조사' },
+  // 반도체·광통신·EUV (김학주)
+  { ticker:'ASML', name:'ASML', theme:'반도체·광통신', src:'김학주', point:'폭락장에도 견고한 채권 같은 AI 독점주 (차세대 High-NA EUV)' },
+  { ticker:'COHR / LITE', name:'코히어런트 · 루멘텀', theme:'반도체·광통신', src:'김학주', point:'구리선 대체 AI 데이터센터 레이저 광통신 핵심 수혜' },
+  { ticker:'MRVL', name:'마벨 테크놀로지', theme:'반도체·광통신', src:'김학주', point:'AI 광통신 DSP·맞춤형 ASIC 반도체 핵심' },
+  { ticker:'GLW', name:'코닝 (Corning)', theme:'반도체·광통신', src:'김학주', point:'AI 데이터센터 광섬유·광케이블 수요 폭증 수혜' },
+  { ticker:'NVDA', name:'엔비디아 (NVIDIA)', theme:'반도체·광통신', src:'김학주', point:'AI 연산 생태계 핵심 (밸류·CapEx 지속성 병행 점검)' },
+  { ticker:'ALAB / RMBS', name:'아스테라 랩스 · 램버스', theme:'반도체·광통신', src:'김학주', point:'고속 데이터 연결·CXL 메모리 인프라 핵심 수혜' },
+  { ticker:'PSTG', name:'퓨어스토리지', theme:'반도체·광통신', src:'김학주', point:'고속 AI 데이터 스토리지·엣지 데이터센터 수혜' },
+  // 양자·보안·우주·자원 (김학주)
+  { ticker:'IONQ / RGTI', name:'아이온큐 · 리게티', theme:'양자·우주·자원', src:'김학주', point:'AI 기반 오류 보정 가속화 시 2028년 분수령 양자컴퓨팅' },
+  { ticker:'PANW / CRWD', name:'팔로알토 · 크라우드스트라이크', theme:'양자·우주·자원', src:'김학주', point:'AI 해킹·양자컴퓨터 대비 사이버 보안·양자내성암호(PQC)' },
+  { ticker:'RKLB / TDY', name:'로켓랩 · 텔리다인', theme:'양자·우주·자원', src:'김학주', point:'발사 비용 하락 수혜 위성 핵심 부품·통신 탑재체(Payload)' },
+  { ticker:'FCX', name:'프리포트 맥모란', theme:'양자·우주·자원', src:'김학주 · 유신익', point:'AI·로봇·전력망 배선 폭증의 최우선 자원 구리 대표주' },
+  { ticker:'MP', name:'MP 머티리얼스', theme:'양자·우주·자원', src:'김학주', point:'미국 내 희토류 공급망 자립·로봇/영구자석 핵심 자원' },
+  // 한국·매크로
+  { ticker:'005930.KS', name:'삼성전자', theme:'한국·매크로', src:'김학주 · 홍춘욱', point:'메모리 시클리컬 모멘텀 자산·한국 수출/코스피 핵심' },
+  { ticker:'000660.KS', name:'SK하이닉스', theme:'한국·매크로', src:'김학주 · 유신익', point:'HBM·D램 가격 모멘텀 및 AI 메모리 선도주' },
+  { ticker:'TLT', name:'iShares 20+ Year Treasury', theme:'한국·매크로', src:'김학주 · 마경환 · 홍춘욱', point:'디플레·경기침체 방어용 미국 초장기 국채 ETF (텀프리미엄 병행 체크)' },
+  { ticker:'SCHD', name:'Schwab US Dividend Equity', theme:'한국·매크로', src:'홍춘욱 · 오건영', point:'에너지·가치주 비중이 높아 인플레·유가 상승기 방어 및 배당 현금흐름' }
+];
+
+// ============================================================
+// 3. STATE MANAGEMENT
+// ============================================================
+const STORAGE_KEY = 'macro_sim_9experts_v2';
+
+// 기본 벤치마크 ETF 기준가 (update_indicators.py가 실행 시 실시간 가격으로 자동 덮어씀)
+const DEFAULT_BENCHMARKS = {
+  kr_eq:      { ticker: '069500.KS', name: 'KODEX 200', currency: 'KRW', price: 80075, date: '2026-12-18' },
+  us_ai:      { ticker: 'QQQ',       name: 'Invesco QQQ', currency: 'USD', price: 667.39, date: '2026-12-18' },
+  us_div:     { ticker: 'SCHD',      name: 'Schwab US Dividend', currency: 'USD', price: 33.69, date: '2026-12-18' },
+  us_bond:    { ticker: 'TLT',       name: 'iShares 20+ Yr Treasury', currency: 'USD', price: 80.58, date: '2026-12-18' },
+  kr_br_bond: { ticker: '148070.KS', name: '국고채 10년 ETF', currency: 'KRW', price: 110840, date: '2026-12-18' },
+  cash:       { ticker: 'SGOV',      name: 'iShares 0-3M Treasury', currency: 'USD', price: 100.58, date: '2026-12-18' },
+  gold:       { ticker: 'GLDM',      name: 'SPDR Gold MiniShares', currency: 'USD', price: 73.23, date: '2026-12-18' },
+  comm:       { ticker: 'XLE',       name: 'Energy Select SPDR', currency: 'USD', price: 58.69, date: '2026-12-18' },
+  fx_alt:     { ticker: 'FXY',       name: 'Invesco Japanese Yen', currency: 'USD', price: 56.70, date: '2026-12-18' }
+};
+
+let state = {
+  preset: 'current',
+  snapshotAt: '',
+  values: { ...PRESETS.current },
+  pfMode: 'auto',
+  totalCapital: 10000, // 만원 (1억원)
+  holdings: {
+    kr_eq: 1500, us_ai: 2000, us_div: 1200, us_bond: 1200,
+    kr_br_bond: 800, cash: 1800, gold: 800, comm: 200, fx_alt: 500
+  },
+  checked: {},
+  rebalThreshold: 3, // %p 괴리 알림 기준
+  rebalRef: { regime: '', updatedAt: '' },
+  benchPrices: {}, // 현재 벤치마크 ETF 가격 (실시간/수동수정)
+  journal: {
+    started: false,
+    initialCapital: 10000,
+    entries: [] // { date, type, regime, recCumPct, actCumPct, recAlloc, actAlloc, prices, memo }
+  }
+};
+
+let activeCat = 'ALL';
+
+function getMergedBenchmarks() {
+  const out = {};
+  ASSETS.forEach(a => {
+    const def = DEFAULT_BENCHMARKS[a.id];
+    const live = LIVE_SNAPSHOT && LIVE_SNAPSHOT.benchmarks && LIVE_SNAPSHOT.benchmarks[a.id];
+    out[a.id] = { ...def, ...(live || {}) };
+    if (state.benchPrices && typeof state.benchPrices[a.id] === 'number' && state.benchPrices[a.id] > 0) {
+      out[a.id].price = state.benchPrices[a.id];
+    }
+  });
+  return out;
+}
+
+function applyLiveSnapshotToPreset() {
+  if (!LIVE_SNAPSHOT || !LIVE_SNAPSHOT.items) return;
+  Object.entries(LIVE_SNAPSHOT.items).forEach(([k, info]) => {
+    if (info && typeof info.value === 'number' && PRESETS.current[k] !== undefined) {
+      PRESETS.current[k] = info.value;
+    }
+  });
+}
+
+function loadState() {
+  applyLiveSnapshotToPreset();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        ...state,
+        ...parsed,
+        values: { ...PRESETS.current, ...(parsed.values || {}) },
+        holdings: { ...state.holdings, ...(parsed.holdings || {}) },
+        checked: parsed.checked || {},
+        rebalThreshold: parsed.rebalThreshold || 3,
+        rebalRef: parsed.rebalRef || { regime: '', updatedAt: '' },
+        benchPrices: parsed.benchPrices || {},
+        journal: parsed.journal || { started: false, initialCapital: state.totalCapital, entries: [] }
+      };
+    }
+  } catch (e) { console.warn('Load state failed:', e); }
+
+  // 새 스냅샷이 주입된 경우, 보유자산/체크리스트/투자일지는 보존하고 자동수집 지표·벤치마크 가격만 최신값으로 동기화
+  if (LIVE_SNAPSHOT && LIVE_SNAPSHOT.updatedAt && state.snapshotAt !== LIVE_SNAPSHOT.updatedAt) {
+    Object.entries(LIVE_SNAPSHOT.items || {}).forEach(([k, info]) => {
+      if (info && typeof info.value === 'number') state.values[k] = info.value;
+    });
+    if (LIVE_SNAPSHOT.benchmarks) {
+      Object.entries(LIVE_SNAPSHOT.benchmarks).forEach(([aid, b]) => {
+        if (b && typeof b.price === 'number') state.benchPrices[aid] = b.price;
+      });
+    }
+    state.snapshotAt = LIVE_SNAPSHOT.updatedAt;
+    state.preset = 'current';
+    saveState();
+  }
+}
+
+function updateLiveBadge(extraNote = '') {
+  const el = document.getElementById('live-sync-badge');
+  if (!el) return;
+  const cnt = Object.keys((LIVE_SNAPSHOT && LIVE_SNAPSHOT.items) || {}).length;
+  const ts = (LIVE_SNAPSHOT && LIVE_SNAPSHOT.updatedAt) ? LIVE_SNAPSHOT.updatedAt.slice(0, 16) : '기본값';
+  el.textContent = `🟢 자동수집 ${cnt}개 · ${ts}${extraNote}`;
+}
+
+async function refreshBrowserLive(manual = false) {
+  let updated = 0;
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.rates) {
+        const map = {
+          usdkrw: Math.round(data.rates.KRW * 10) / 10,
+          usdjpy: Math.round(data.rates.JPY * 100) / 100,
+          usd_brl: Math.round(data.rates.BRL * 100) / 100
+        };
+        Object.entries(map).forEach(([k, v]) => {
+          if (!isNaN(v)) {
+            PRESETS.current[k] = v;
+            state.values[k] = v;
+            LIVE_SNAPSHOT.items[k] = { value: v, date: today, source: '브라우저 실시간(FX)' };
+            updated++;
+          }
+        });
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const res = await fetch('https://stablecoins.llama.fi/stablecoincharts/all');
+    if (res.ok) {
+      const arr = await res.json();
+      const last = arr && arr[arr.length - 1];
+      if (last && last.totalCirculating && last.totalCirculating.peggedUSD) {
+        const v = Math.round((last.totalCirculating.peggedUSD / 1e9) * 10) / 10;
+        PRESETS.current.stablecoin = v;
+        state.values.stablecoin = v;
+        LIVE_SNAPSHOT.items.stablecoin = { value: v, date: today, source: '브라우저 실시간(DeFiLlama)' };
+        updated++;
+      }
+    }
+  } catch (e) {}
+
+  if (updated > 0) {
+    LIVE_SNAPSHOT.updatedAt = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    state.snapshotAt = LIVE_SNAPSHOT.updatedAt;
+    saveState();
+    renderAll();
+    updateLiveBadge();
+    if (manual) showToast(`실시간 환율·스테이블코인 ${updated}개 갱신 완료! (전체 14개 갱신은 .bat 실행)`);
+  } else if (manual) {
+    showToast('오프라인 상태이거나 실시간 API 응답이 없습니다');
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ============================================================
+// 4. MACRO CYCLE SCORING ENGINE (4대 국면 판정 알고리즘)
+// ============================================================
+function computeRegimes() {
+  const v = state.values;
+  let soft = 14, liq = 14, stag = 14, rec = 14;
+
+  // 1. 물가·원자재
+  if (v.wti <= 72) { soft += 10; rec += 3; }
+  else if (v.wti >= 85) { stag += 18; soft -= 5; }
+  else { stag += 7; }
+
+  if (v.us_cpi <= 2.4) { soft += 12; rec += 4; }
+  else if (v.us_cpi >= 3.2) { stag += 18; }
+  else { stag += 7; soft += 2; }
+
+  if (v.bei10 >= 2.55) { stag += 14; }
+  else if (v.bei10 >= 2.35) { stag += 5; liq += 4; }
+  else if (v.bei10 <= 2.15) { soft += 6; rec += 5; }
+
+  if (v.gold >= 2850) { liq += 8; stag += 6; }
+  if (v.copper >= 4.8) { liq += 14; soft += 3; }
+  else if (v.copper >= 4.2) { liq += 5; soft += 4; }
+  else if (v.copper <= 3.6) { rec += 11; }
+
+  // 2. 금리·채권
+  if (v.us10y >= 5.0) { stag += 12; rec += 6; }
+  else if (v.us10y >= 4.7) { stag += 7; }
+  else if (v.us10y <= 4.15) { soft += 8; liq += 7; }
+
+  if (v.us_spread < 0) { rec += 15; }
+  else if (v.us_spread >= 0.5 && v.us2y <= 3.7) { liq += 8; soft += 4; }
+  else if (v.us_spread >= 0.3 && v.us10y >= 4.9) { stag += 8; }
+  else if (v.us_spread >= 0.2) { soft += 5; }
+
+  if (v.term_prem >= 0.9) { stag += 12; }
+  else if (v.term_prem >= 0.45) { soft += 4; }
+
+  if (v.kr_spread < 0) { rec += 11; }
+  else if (v.kr_spread >= 0.2) { soft += 6; }
+
+  // 3. 유동성
+  if (v.us_m2 >= 10.0) { liq += 24; stag += 4; }
+  else if (v.us_m2 >= 4.5) { liq += 7; soft += 5; }
+  else if (v.us_m2 <= 1.5) { rec += 11; }
+
+  if (v.kr_m2 >= 6.5) { liq += 8; soft += 4; }
+  else if (v.kr_m2 >= 4.0) { soft += 4; liq += 3; }
+  else if (v.kr_m2 <= 2.5) { rec += 7; }
+
+  if (v.reserves <= 2.85 || v.sofr_iorb >= 15) { rec += 13; }
+  else if (v.reserves >= 3.45) { liq += 14; }
+  else if (v.reserves >= 3.25) { liq += 6; soft += 4; }
+
+  if (v.stablecoin >= 300) { liq += 18; }
+  else if (v.stablecoin >= 220) { liq += 5; }
+
+  // 4. 실물경기·선행
+  if (v.oecd_cli >= 101.0) { soft += 11; liq += 7; }
+  else if (v.oecd_cli >= 100.3) { soft += 7; }
+  else if (v.oecd_cli <= 99.5) { rec += 15; }
+
+  if (v.us_lei <= -4.5) { rec += 15; }
+  else if (v.us_lei < 0) { rec += 5; }
+  else { soft += 8; liq += 5; }
+
+  if (v.us_unemp >= 4.7) { rec += 15; }
+  else if (v.us_unemp <= 4.1) { soft += 6; }
+
+  if (v.kr_export >= 10.0) { soft += 10; liq += 6; }
+  else if (v.kr_export >= 5.0) { soft += 6; }
+  else if (v.kr_export < 0) { rec += 11; }
+
+  if (v.kr_inv > 0) { soft += 5; }
+  else if (v.kr_inv <= -3.0) { rec += 8; }
+
+  if (v.ism_price >= 60) { stag += 14; }
+  else if (v.ism_price >= 54) { stag += 5; }
+  else if (v.ism_price <= 50) { soft += 6; rec += 4; }
+
+  // 5. 신용·위기
+  if (v.vix >= 30) { rec += 20; }
+  else if (v.vix >= 21) { rec += 4; stag += 4; }
+  else if (v.vix <= 18) { soft += 6; liq += 5; }
+
+  if (v.ai_cds >= 400) { rec += 18; }
+  else if (v.ai_cds >= 250) { rec += 5; }
+  else if (v.ai_cds <= 200) { soft += 5; liq += 5; }
+
+  if (v.hy_spread >= 5.0) { rec += 15; }
+  else if (v.hy_spread <= 3.5) { soft += 4; liq += 5; }
+
+  if (v.kr_credit >= 0.85) { rec += 9; }
+  if (v.cre_delinq >= 2.0) { rec += 11; }
+
+  // 6. 환율·밸류
+  if (v.dxy <= 99.0) { liq += 16; soft += 4; }
+  else if (v.dxy <= 101.0) { liq += 8; soft += 6; }
+  else if (v.dxy >= 105.0) { rec += 6; stag += 5; }
+
+  if (v.usdjpy <= 142) { rec += 14; } // 엔캐리 청산
+  if (v.sp500_pe >= 24.5 && v.us10y >= 4.8) { stag += 8; }
+
+  soft = Math.max(5, soft);
+  liq = Math.max(5, liq);
+  stag = Math.max(5, stag);
+  rec = Math.max(5, rec);
+
+  const sum = soft + liq + stag + rec;
+  return {
+    soft: (soft / sum) * 100,
+    liquidity: (liq / sum) * 100,
+    stagflation: (stag / sum) * 100,
+    recession: (rec / sum) * 100
+  };
+}
+
+function getTargetAlloc(regimes) {
+  if (state.pfMode === 'auto') {
+    const out = {};
+    ASSETS.forEach(a => {
+      out[a.id] =
+        (REGIME_ALLOC.soft[a.id] * regimes.soft +
+         REGIME_ALLOC.liquidity[a.id] * regimes.liquidity +
+         REGIME_ALLOC.stagflation[a.id] * regimes.stagflation +
+         REGIME_ALLOC.recession[a.id] * regimes.recession) / 100;
+    });
+    return normalizeAlloc(out);
+  }
+  if (state.pfMode === 'consensus') {
+    const out = {};
+    ASSETS.forEach(a => {
+      out[a.id] = EXPERT_PROFILES.reduce((s, e) => s + e.alloc[a.id], 0) / EXPERT_PROFILES.length;
+    });
+    return normalizeAlloc(out);
+  }
+  const ex = EXPERT_PROFILES.find(e => e.id === state.pfMode);
+  return ex ? { ...ex.alloc } : { ...REGIME_ALLOC.soft };
+}
+
+function normalizeAlloc(obj) {
+  const rounded = {};
+  let sum = 0;
+  const keys = Object.keys(obj);
+  keys.forEach(k => { rounded[k] = Math.round(obj[k] * 10) / 10; sum += rounded[k]; });
+  const diff = Math.round((100 - sum) * 10) / 10;
+  if (diff !== 0) {
+    // adjust largest bucket
+    const maxK = keys.reduce((a, b) => rounded[a] >= rounded[b] ? a : b);
+    rounded[maxK] = Math.round((rounded[maxK] + diff) * 10) / 10;
+  }
+  return rounded;
+}
+
+// ============================================================
+// 5. SVG DONUT CHART GENERATOR (100% OFFLINE)
+// ============================================================
+function buildDonutSVG(alloc, size = 190) {
+  const r = 68, cx = size / 2, cy = size / 2, stroke = 26;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+  let circles = '';
+  let riskPct = 0;
+
+  ASSETS.forEach(a => {
+    const pct = alloc[a.id] || 0;
+    if (a.role === '공격') riskPct += pct;
+    if (pct <= 0) return;
+    const len = (pct / 100) * C;
+    circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${a.color}" stroke-width="${stroke}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"><title>${a.name}: ${pct.toFixed(1)}%</title></circle>`;
+    offset += len;
+  });
+
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="#0c1324" stroke-width="${stroke}" />
+    ${circles}
+    <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#edf2ff" font-size="18" font-weight="800">${Math.round(riskPct)}:${Math.round(100 - riskPct)}</text>
+    <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#8b9ec2" font-size="11" font-weight="600">공격 : 방어</text>
+  </svg>`;
+}
+
+// ============================================================
+// 6. RENDER FUNCTIONS
+// ============================================================
+function renderAll() {
+  const regimes = computeRegimes();
+  const alloc = getTargetAlloc(regimes);
+
+  // highlight active preset button
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.classList.toggle('btn-active', btn.dataset.preset === state.preset);
+  });
+
+  renderRebalAlertBanner(regimes, alloc);
+  renderOverview(regimes, alloc);
+  renderIndicators();
+  renderPortfolio(regimes, alloc);
+  renderPerformance(regimes, alloc);
+  renderExperts(regimes);
+  renderChecklist();
+  renderStocks();
+  renderEtfCompare();
+}
+
+// ============================================================
+// 6-0. 리밸런싱 실행 알림 배너 (국면 전환 & 괴리 초과 감지)
+// ============================================================
+const REGIME_LABELS = {
+  soft: '① 연착륙·수출확장',
+  liquidity: '② 유동성 랠리',
+  stagflation: '③ 스태그플레이션',
+  recession: '④ 경착륙·신용위기'
+};
+
+function getTopRegimeKey(regimes) {
+  return Object.entries(regimes).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+function getCurrentHoldingsAlloc() {
+  const sum = ASSETS.reduce((s, a) => s + (Number(state.holdings[a.id]) || 0), 0);
+  const out = {};
+  ASSETS.forEach(a => {
+    out[a.id] = sum > 0 ? ((Number(state.holdings[a.id]) || 0) / sum) * 100 : 0;
+  });
+  return out;
+}
+
+function renderRebalAlertBanner(regimes, alloc) {
+  const el = document.getElementById('rebal-alert-banner');
+  if (!el) return;
+
+  const topKey = getTopRegimeKey(regimes);
+  if (!state.rebalRef || !state.rebalRef.regime) {
+    state.rebalRef = { regime: topKey, updatedAt: new Date().toISOString().slice(0, 10) };
+    saveState();
+  }
+
+  const regimeChanged = state.rebalRef.regime !== topKey;
+  const th = Number(state.rebalThreshold) || 3;
+  const curAlloc = getCurrentHoldingsAlloc();
+  const drifted = ASSETS.map(a => {
+    const diff = (alloc[a.id] || 0) - (curAlloc[a.id] || 0);
+    return { name: a.name.split(' ')[0], diff };
+  }).filter(x => Math.abs(x.diff) >= th);
+
+  const hasAlert = regimeChanged || drifted.length > 0;
+  const cls = regimeChanged ? 'alert-red' : (drifted.length > 0 ? 'alert-yellow' : 'alert-green');
+
+  const msgs = [];
+  if (regimeChanged) {
+    msgs.push(`<strong>🔔 최우세 경제 국면 전환 감지!</strong> (${REGIME_LABELS[state.rebalRef.regime]} → <b>${REGIME_LABELS[topKey]}</b>)`);
+  }
+  if (drifted.length > 0) {
+    const listStr = drifted.slice(0, 4).map(d => `${d.name}(${d.diff > 0 ? '+' : ''}${d.diff.toFixed(1)}%p)`).join(', ') + (drifted.length > 4 ? ` 외 ${drifted.length - 4}건` : '');
+    msgs.push(`<strong>⚖️ 비중 괴리 ±${th}%p 초과 (${drifted.length}개 자산):</strong> ${listStr}`);
+  }
+  if (!hasAlert) {
+    msgs.push(`<strong>✅ 리밸런싱 양호:</strong> 국면 유지 중(${REGIME_LABELS[topKey]}) · 모든 자산 괴리가 ±${th}%p 이내입니다.`);
+  }
+
+  el.innerHTML = `<div class="alert-item ${cls}" style="align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <div style="display:flex; flex-direction:column; gap:3px;">${msgs.map(m => `<div>${m}</div>`).join('')}</div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <select onchange="setRebalThreshold(this.value)" style="padding:4px 8px; font-size:12px;" title="비중 괴리 알림 기준">
+        <option value="3" ${th===3?'selected':''}>괴리 기준 ±3%p</option>
+        <option value="5" ${th===5?'selected':''}>괴리 기준 ±5%p</option>
+        <option value="7" ${th===7?'selected':''}>괴리 기준 ±7%p</option>
+      </select>
+      ${hasAlert ? `<button class="btn btn-sm btn-primary" onclick="switchTab('portfolio')">리밸런싱 보기 →</button>` : ''}
+      <button class="btn btn-sm" onclick="markRebalanceBaseline('${topKey}')" title="현재 국면을 새 기준점으로 확정">✓ 기준 국면 확인</button>
+    </div>
+  </div>`;
+}
+
+function setRebalThreshold(val) {
+  state.rebalThreshold = Number(val) || 3;
+  saveState();
+  renderAll();
+}
+
+function markRebalanceBaseline(topKey) {
+  state.rebalRef = { regime: topKey, updatedAt: new Date().toISOString().slice(0, 10) };
+  saveState();
+  renderAll();
+  showToast(`기준 국면이 '${REGIME_LABELS[topKey]}'(으)로 업데이트되었습니다`);
+}
+
+// ============================================================
+// 6-1. 성과 비교 & 투자 일지 엔진 (추천 vs 실투자)
+// ============================================================
+function calcSegmentReturn(allocPct, prevPrices, curPrices) {
+  let ret = 0;
+  ASSETS.forEach(a => {
+    const w = (allocPct[a.id] || 0) / 100;
+    const p0 = prevPrices[a.id] || 0;
+    const p1 = curPrices[a.id] || 0;
+    if (p0 > 0 && p1 > 0) {
+      ret += w * ((p1 - p0) / p0);
+    }
+  });
+  return ret * 100; // %
+}
+
+function computeLivePerformance() {
+  const j = state.journal;
+  if (!j || !j.started || !j.entries || j.entries.length === 0) return null;
+
+  const bench = getMergedBenchmarks();
+  const curPrices = {};
+  ASSETS.forEach(a => { curPrices[a.id] = bench[a.id].price; });
+
+  const last = j.entries[j.entries.length - 1];
+  const recSeg = calcSegmentReturn(last.recAlloc, last.prices, curPrices);
+  const actSeg = calcSegmentReturn(last.actAlloc, last.prices, curPrices);
+
+  const recCum = ((1 + last.recCumPct / 100) * (1 + recSeg / 100) - 1) * 100;
+  const actCum = ((1 + last.actCumPct / 100) * (1 + actSeg / 100) - 1) * 100;
+  const initCap = j.initialCapital || state.totalCapital || 10000;
+
+  return {
+    initCap,
+    recCum,
+    actCum,
+    alpha: actCum - recCum,
+    recProfit: Math.round(initCap * recCum / 100),
+    actProfit: Math.round(initCap * actCum / 100),
+    lastEntry: last,
+    curPrices
+  };
+}
+
+function startJournalTracking() {
+  const regimes = computeRegimes();
+  const recAlloc = getTargetAlloc(regimes);
+  const actAlloc = getCurrentHoldingsAlloc();
+  const bench = getMergedBenchmarks();
+  const prices = {};
+  ASSETS.forEach(a => { prices[a.id] = bench[a.id].price; });
+
+  const now = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const topKey = getTopRegimeKey(regimes);
+
+  state.journal = {
+    started: true,
+    initialCapital: state.totalCapital || 10000,
+    entries: [{
+      date: now,
+      type: 'init',
+      regime: topKey,
+      recCumPct: 0,
+      actCumPct: 0,
+      recAlloc: { ...recAlloc },
+      actAlloc: { ...actAlloc },
+      prices,
+      memo: '최초 투자 추적 시작 (시뮬레이터 추천 vs 내 실투자)'
+    }]
+  };
+  state.rebalRef = { regime: topKey, updatedAt: now.slice(0, 10) };
+  saveState();
+  renderAll();
+  showToast('최초 투자 추적이 시작되었습니다!');
+}
+
+function recordJournalEntry() {
+  if (!state.journal || !state.journal.started) {
+    startJournalTracking();
+    return;
+  }
+  const perf = computeLivePerformance();
+  const regimes = computeRegimes();
+  const topKey = getTopRegimeKey(regimes);
+  const type = document.getElementById('log-type').value;
+  const memo = (document.getElementById('log-memo').value || '').trim();
+  const manualValRaw = document.getElementById('log-actual-val').value;
+
+  let actCum = perf.actCum;
+  if (manualValRaw !== '' && !isNaN(parseFloat(manualValRaw))) {
+    const actualVal = parseFloat(manualValRaw);
+    actCum = ((actualVal - perf.initCap) / perf.initCap) * 100;
+  }
+
+  const newRecAlloc = getTargetAlloc(regimes);
+  if (type === 'recommend') {
+    // 추천대로 리밸런싱한 경우 실투자 보유액도 새 추천 비중에 동기화
+    const curTotalVal = Math.round(perf.initCap * (1 + actCum / 100));
+    state.totalCapital = curTotalVal;
+    ASSETS.forEach(a => {
+      state.holdings[a.id] = Math.round(curTotalVal * (newRecAlloc[a.id] || 0) / 100);
+    });
+  }
+  const newActAlloc = getCurrentHoldingsAlloc();
+  const now = new Date().toISOString().replace('T', ' ').slice(0, 16);
+
+  state.journal.entries.push({
+    date: now,
+    type,
+    regime: topKey,
+    recCumPct: Math.round(perf.recCum * 100) / 100,
+    actCumPct: Math.round(actCum * 100) / 100,
+    recAlloc: { ...newRecAlloc },
+    actAlloc: { ...newActAlloc },
+    prices: { ...perf.curPrices },
+    memo: memo || (type === 'recommend' ? '시뮬레이터 추천 비중 반영' : (type === 'manual' ? '자의 비중 변경' : '중간 점검'))
+  });
+
+  state.rebalRef = { regime: topKey, updatedAt: now.slice(0, 10) };
+  document.getElementById('log-memo').value = '';
+  document.getElementById('log-actual-val').value = '';
+  saveState();
+  renderAll();
+  showToast('투자 변경 이력이 저장되었습니다');
+}
+
+function resetJournal() {
+  if (!confirm('투자 일지 및 성과 비교 기록을 모두 초기화할까요?')) return;
+  state.journal = { started: false, initialCapital: state.totalCapital, entries: [] };
+  saveState();
+  renderAll();
+  showToast('투자 일지가 초기화되었습니다');
+}
+
+function updateBenchmarkPrice(assetId, val) {
+  const num = parseFloat(val);
+  if (isNaN(num) || num <= 0) return;
+  state.benchPrices[assetId] = num;
+  saveState();
+  renderPerformance(computeRegimes(), getTargetAlloc(computeRegimes()));
+}
+
+function buildPerfChartSVG(entries, livePerf) {
+  const pts = entries.map(e => ({ label: e.date.slice(5, 10), rec: e.recCumPct, act: e.actCumPct }));
+  if (livePerf) {
+    pts.push({ label: '현재', rec: livePerf.recCum, act: livePerf.actCum });
+  }
+  if (pts.length < 2) {
+    return `<div class="card-sub" style="padding:36px 12px; text-align:center;">최초 투자 시작 후 ETF 가격이 변동하거나 변경 이력이 1건 이상 누적되면 수익률 비교 그래프가 표시됩니다.</div>`;
+  }
+  const W = 620, H = 220, padL = 46, padR = 20, padT = 20, padB = 30;
+  const allVals = pts.flatMap(p => [p.rec, p.act, 0]);
+  const minV = Math.min(...allVals) - 1;
+  const maxV = Math.max(...allVals) + 1;
+  const span = Math.max(2, maxV - minV);
+  const xAt = i => padL + (i / (pts.length - 1)) * (W - padL - padR);
+  const yAt = v => padT + ((maxV - v) / span) * (H - padT - padB);
+
+  const recPath = pts.map((p, i) => `${i===0?'M':'L'}${xAt(i).toFixed(1)},${yAt(p.rec).toFixed(1)}`).join(' ');
+  const actPath = pts.map((p, i) => `${i===0?'M':'L'}${xAt(i).toFixed(1)},${yAt(p.act).toFixed(1)}`).join(' ');
+  const y0 = yAt(0);
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:680px; height:auto;">
+    <line x1="${padL}" y1="${y0}" x2="${W-padR}" y2="${y0}" stroke="#334155" stroke-dasharray="4 4" />
+    <text x="${padL-6}" y="${y0+4}" text-anchor="end" fill="#8b9ec2" font-size="10">0%</text>
+    <text x="${padL-6}" y="${padT+4}" text-anchor="end" fill="#8b9ec2" font-size="10">${maxV.toFixed(1)}%</text>
+    <text x="${padL-6}" y="${H-padB+4}" text-anchor="end" fill="#8b9ec2" font-size="10">${minV.toFixed(1)}%</text>
+    <path d="${recPath}" fill="none" stroke="#60a5fa" stroke-width="2.6" />
+    <path d="${actPath}" fill="none" stroke="#34d399" stroke-width="2.6" />
+    ${pts.map((p, i) => `
+      <circle cx="${xAt(i)}" cy="${yAt(p.rec)}" r="3.5" fill="#60a5fa"><title>추천: ${p.rec.toFixed(2)}%</title></circle>
+      <circle cx="${xAt(i)}" cy="${yAt(p.act)}" r="3.5" fill="#34d399"><title>실투자: ${p.act.toFixed(2)}%</title></circle>
+      <text x="${xAt(i)}" y="${H-10}" text-anchor="middle" fill="#8b9ec2" font-size="10">${p.label}</text>
+    `).join('')}
+  </svg>`;
+}
+
+function renderPerformance(regimes, alloc) {
+  const actionBar = document.getElementById('perf-action-bar');
+  const kpiArea = document.getElementById('perf-kpi-area');
+  const chartEl = document.getElementById('perf-chart-svg');
+  const benchBody = document.getElementById('perf-bench-body');
+  const histBody = document.getElementById('perf-history-body');
+  if (!kpiArea) return;
+
+  const bench = getMergedBenchmarks();
+  const curAlloc = getCurrentHoldingsAlloc();
+
+  if (!state.journal || !state.journal.started) {
+    actionBar.innerHTML = `<button class="btn btn-primary" onclick="startJournalTracking()">🚀 최초 투자 추적 시작하기</button>`;
+    kpiArea.innerHTML = `<div class="alert-item alert-yellow">
+      <span>📌</span>
+      <div><strong>아직 투자 추적이 시작되지 않았습니다.</strong> 우측 상단의 <b>[🚀 최초 투자 추적 시작하기]</b>를 누르면 현재 시점의 9개 벤치마크 ETF 가격과 시뮬레이터 추천 비중 vs 내 실투자 비중을 기준점으로 저장하고, 이후 수익률 차이를 실시간으로 비교합니다.</div>
+    </div>`;
+    chartEl.innerHTML = `<div class="card-sub" style="padding:32px; text-align:center;">최초 투자 추적을 시작하면 그래프가 활성화됩니다.</div>`;
+    document.getElementById('perf-log-count').textContent = '0건';
+    histBody.innerHTML = `<tr><td colspan="7" class="text-center card-sub">기록된 이력이 없습니다.</td></tr>`;
+  } else {
+    const perf = computeLivePerformance();
+    const recCount = state.journal.entries.filter(e => e.type === 'recommend').length;
+    const manCount = state.journal.entries.filter(e => e.type === 'manual').length;
+    actionBar.innerHTML = `<span class="badge b-blue">시작일: ${state.journal.entries[0].date.slice(0,10)} · 원금 ${perf.initCap.toLocaleString()}만원</span>`;
+
+    const fmtPct = v => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+    const fmtWon = v => `${v >= 0 ? '+' : ''}${v.toLocaleString()}만원`;
+    const colorOf = v => v > 0 ? '#34d399' : (v < 0 ? '#f87171' : '#cbd5e1');
+
+    kpiArea.innerHTML = `<div class="grid grid-4">
+      <div class="kpi">
+        <div class="kpi-label">🤖 시뮬레이터 추천 수익</div>
+        <div class="kpi-value num" style="color:${colorOf(perf.recCum)}">${fmtPct(perf.recCum)}</div>
+        <div class="kpi-desc num">평가손익 ${fmtWon(perf.recProfit)} (총 ${(perf.initCap + perf.recProfit).toLocaleString()}만원)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">👤 내 실투자 수익</div>
+        <div class="kpi-value num" style="color:${colorOf(perf.actCum)}">${fmtPct(perf.actCum)}</div>
+        <div class="kpi-desc num">평가손익 ${fmtWon(perf.actProfit)} (총 ${(perf.initCap + perf.actProfit).toLocaleString()}만원)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">⚖️ 초과수익 α (실투자 - 추천)</div>
+        <div class="kpi-value num" style="color:${colorOf(perf.alpha)}">${fmtPct(perf.alpha)}</div>
+        <div class="kpi-desc num">금액 차이 ${fmtWon(perf.actProfit - perf.recProfit)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">🗂️ 변경 이력 요약</div>
+        <div class="kpi-value num">${state.journal.entries.length}건</div>
+        <div class="kpi-desc">추천 반영 ${recCount}회 · 자의 변경 ${manCount}회</div>
+      </div>
+    </div>`;
+
+    chartEl.innerHTML = buildPerfChartSVG(state.journal.entries, perf);
+    document.getElementById('perf-log-count').textContent = `${state.journal.entries.length}건`;
+
+    const typeBadge = t => t === 'init' ? '<span class="badge b-blue">최초 시작</span>'
+      : (t === 'recommend' ? '<span class="badge b-green">추천 반영</span>'
+      : (t === 'manual' ? '<span class="badge b-yellow">자의 변경</span>' : '<span class="badge b-muted">중간 점검</span>'));
+
+    histBody.innerHTML = [...state.journal.entries].reverse().map(e => {
+      const diff = e.actCumPct - e.recCumPct;
+      return `<tr>
+        <td class="num" style="white-space:nowrap;">${e.date}</td>
+        <td>${typeBadge(e.type)}</td>
+        <td>${REGIME_LABELS[e.regime] || e.regime}</td>
+        <td class="text-right num">${fmtPct(e.recCumPct)}</td>
+        <td class="text-right num">${fmtPct(e.actCumPct)}</td>
+        <td class="text-right num" style="font-weight:700; color:${colorOf(diff)}">${fmtPct(diff)}</td>
+        <td style="font-size:12.5px; color:var(--text-dim);">${e.memo}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // 9대 벤치마크 ETF 테이블
+  const refPrices = (state.journal && state.journal.started && state.journal.entries.length > 0)
+    ? state.journal.entries[state.journal.entries.length - 1].prices
+    : null;
+  const refRecAlloc = (state.journal && state.journal.started && state.journal.entries.length > 0)
+    ? state.journal.entries[state.journal.entries.length - 1].recAlloc
+    : alloc;
+  const refActAlloc = (state.journal && state.journal.started && state.journal.entries.length > 0)
+    ? state.journal.entries[state.journal.entries.length - 1].actAlloc
+    : curAlloc;
+
+  benchBody.innerHTML = ASSETS.map(a => {
+    const b = bench[a.id];
+    const p0 = refPrices ? refPrices[a.id] : b.price;
+    const p1 = b.price;
+    const chg = p0 > 0 ? ((p1 - p0) / p0) * 100 : 0;
+    const step = b.currency === 'KRW' ? 100 : 0.5;
+    return `<tr>
+      <td><div style="display:flex; align-items:center; gap:7px;"><span class="legend-dot" style="background:${a.color}"></span><strong>${a.name}</strong></div></td>
+      <td><strong style="color:#60a5fa;">${b.ticker}</strong> <span class="card-sub">(${b.name})</span></td>
+      <td class="text-right num">${p0.toLocaleString()} ${b.currency}</td>
+      <td class="text-right">
+        <input type="number" class="num-input num" style="width:105px; text-align:right;" step="${step}" value="${p1}"
+          onchange="updateBenchmarkPrice('${a.id}', this.value)" />
+      </td>
+      <td class="text-right num" style="font-weight:700; color:${chg>0?'#34d399':(chg<0?'#f87171':'var(--muted)')}">${chg>=0?'+':''}${chg.toFixed(2)}%</td>
+      <td class="text-right num">${(refRecAlloc[a.id]||0).toFixed(1)}%</td>
+      <td class="text-right num">${(refActAlloc[a.id]||0).toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderOverview(regimes, alloc) {
+  const meta = [
+    { key: 'soft', label: '① 연착륙 · 수출확장', color: '#3b82f6', badge: 'b-blue',
+      desc: '물가 안정과 한국 수출·선행지수 확장 동반 → 한국/미국 주식 + 채권 균형 유리' },
+    { key: 'liquidity', label: '② 유동성 랠리 · 디베이스먼트', color: '#06b6d4', badge: 'b-green',
+      desc: 'M2·스테이블코인 확대 및 달러 약세 → AI 전력인프라·구리·금·주식 확대, 현금 축소' },
+    { key: 'stagflation', label: '③ 스태그플레이션 · 금리발작', color: '#f59e0b', badge: 'b-yellow',
+      desc: '고유가·물가 고착·텀프리미엄 상승 → 초단기채·에너지·금·배당주 방어 (장기채 주의)' },
+    { key: 'recession', label: '④ 경착륙 · AI 신용위기', color: '#ef4444', badge: 'b-red',
+      desc: '금리차 역전·VIX/AI CDS 급등·엔캐리 청산 → 미/한 장기국채·금·엔화·현금 방어' }
+  ];
+
+  const sorted = [...meta].sort((a, b) => regimes[b.key] - regimes[a.key]);
+  const top = sorted[0];
+
+  document.getElementById('ov-regime-badge').className = 'badge ' + top.badge;
+  document.getElementById('ov-regime-badge').textContent = `${top.label} (${regimes[top.key].toFixed(1)}%)`;
+  document.getElementById('ov-top-regime').textContent = top.label;
+  document.getElementById('ov-top-desc').textContent = top.desc;
+
+  // Signal counts
+  let good = 0, warn = 0, danger = 0;
+  INDICATORS.forEach(ind => {
+    const st = ind.statusFn(state.values[ind.id]);
+    if (st === 'good') good++; else if (st === 'warn') warn++; else danger++;
+  });
+  document.getElementById('ov-signal-counts').innerHTML =
+    `<span style="color:#34d399">${good} 정상</span> · <span style="color:#fbbf24">${warn} 주의</span> · <span style="color:#f87171">${danger} 경계</span>`;
+  const riskScore = Math.round(((danger * 2 + warn) / (INDICATORS.length * 2)) * 100);
+  document.getElementById('ov-risk-index').textContent = `종합 거시 경계 지수: ${riskScore} / 100 (${riskScore >= 60 ? '방어 비중 확대 권장' : riskScore >= 38 ? '중립·전술적 분산 구간' : '위험자산 우호 구간'})`;
+
+  // Regime Bars
+  document.getElementById('ov-regime-bars').innerHTML = meta.map(m => {
+    const pct = regimes[m.key];
+    return `<div>
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+        <span style="font-weight:700;">${m.label}</span>
+        <span class="num" style="font-weight:800; color:${m.color}">${pct.toFixed(1)}%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${m.color};"></div></div>
+    </div>`;
+  }).join('');
+
+  // Alerts (9인 핵심 트리거)
+  const v = state.values;
+  const alerts = [];
+  if (v.us10y >= 5.0) alerts.push({ cls: 'alert-red', icon: '🔥', text: `<strong>미 10년물 금리 ${v.us10y.toFixed(2)}% (≥5.0%)</strong> — 증시 밸류 압박·금리발작 경계(유신익·이선철) & 미 국채 분할 매수 구간 진입(홍춘욱·마경환)` });
+  if (v.wti >= 85) alerts.push({ cls: 'alert-red', icon: '🛢️', text: `<strong>국제유가 $${v.wti} (≥$85)</strong> — 인플레이션 재점화 경보! 미국 배당주·에너지·금 방어 확대(홍춘욱·이선철)` });
+  if (v.vix >= 30) alerts.push({ cls: 'alert-red', icon: '⚡', text: `<strong>VIX ${v.vix} (≥30)</strong> — 시스템 위기 및 엔캐리 청산 경보! 브라질 추가 매수 중단, 국채·금·엔화 방어(홍춘욱·마경환)` });
+  if (v.ai_cds >= 400) alerts.push({ cls: 'alert-red', icon: '🤖', text: `<strong>AI 기업 CDS ${v.ai_cds}bp (≥400bp)</strong> — AI 부채 CapEx 부실화·신용위기 경고(홍춘욱·오건영·김학주)` });
+  if (v.usd_brl >= 5.75) alerts.push({ cls: 'alert-red', icon: '🇧🇷', text: `<strong>브라질 USD/BRL ${v.usd_brl.toFixed(2)} (≥5.75)</strong> — 마경환 최우선 되돌림 규칙 발동! 추격 매수 금지·환헤지 유지` });
+  if (v.kr3y >= 3.85) alerts.push({ cls: 'alert-red', icon: '🇰🇷', text: `<strong>국고채 3년물 ${v.kr3y.toFixed(2)}% (≥3.85%)</strong> — 마경환 상단 이탈 경보! 국고채 듀레이션 확대 중단 및 재점검` });
+  if (v.kr_spread < 0) alerts.push({ cls: 'alert-red', icon: '📉', text: `<strong>한국 장단기 금리차 ${v.kr_spread.toFixed(2)}%p (<0)</strong> — 김영익 베스트1 역전 경보! 1개월 후 코스피 조정 주의` });
+  if (v.term_prem < 0.45) alerts.push({ cls: 'alert-yellow', icon: '⏳', text: `<strong>미국채 텀 프리미엄 +${v.term_prem.toFixed(2)}%p (<+0.45%p)</strong> — 이선철 장기채·성장주 보류 기준선 미만. 장기채 올인 주의` });
+  if (v.usdjpy >= 158) alerts.push({ cls: 'alert-yellow', icon: '💴', text: `<strong>엔/달러 ${v.usdjpy.toFixed(1)}엔 (초약세)</strong> — 홍춘욱 엔화 보험 소액 분할 매수 구간 (급반전 시 엔캐리 청산 주의)` });
+  if (v.kospi_pbr <= 0.95) alerts.push({ cls: 'alert-green', icon: '💎', text: `<strong>코스피 PBR ${v.kospi_pbr.toFixed(2)}배 (≤0.95)</strong> — 홍춘욱·김영익 절대 저평가 분할 매수 구간 (수출 +${v.kr_export}% 확인)` });
+  if (v.usdkrw >= 1310 && v.usdkrw <= 1345) alerts.push({ cls: 'alert-green', icon: '💵', text: `<strong>원/달러 ${v.usdkrw}원</strong> — 마경환 미국 단기채 환노출 분할 편입 구간(1,310~1,340원)` });
+  if (alerts.length === 0) alerts.push({ cls: 'alert-green', icon: '✅', text: '현재 주요 중단/위기 임계치를 돌파한 지표가 없습니다. 목표 비중에 따라 정기 점검을 유지하세요.' });
+
+  document.getElementById('ov-alerts').innerHTML = alerts.slice(0, 6).map(a =>
+    `<div class="alert-item ${a.cls}"><span>${a.icon}</span><div>${a.text}</div></div>`
+  ).join('');
+
+  // 6대 영역별 신호등
+  document.getElementById('ov-domain-grid').innerHTML = CATEGORIES.slice(1).map(c => {
+    const list = INDICATORS.filter(i => i.cat === c.id);
+    let g = 0, w = 0, d = 0;
+    list.forEach(i => { const s = i.statusFn(state.values[i.id]); if (s==='good') g++; else if (s==='warn') w++; else d++; });
+    const badge = d >= 2 ? '<span class="badge b-red">경계</span>' : (g >= Math.ceil(list.length/2) ? '<span class="badge b-green">우호</span>' : '<span class="badge b-yellow">주의</span>');
+    return `<div class="kpi" style="cursor:pointer;" onclick="jumpToCategory('${c.id}')">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:13.5px;">${c.name}</strong> ${badge}
+      </div>
+      <div class="num" style="font-size:12.5px; color:var(--text-dim);">
+        정상 <b style="color:#34d399">${g}</b> · 주의 <b style="color:#fbbf24">${w}</b> · 경계 <b style="color:#f87171">${d}</b> (총 ${list.length})
+      </div>
+    </div>`;
+  }).join('');
+
+  // Overview Donut
+  document.getElementById('ov-donut-svg').innerHTML = buildDonutSVG(alloc, 195);
+  document.getElementById('ov-donut-legend').innerHTML = ASSETS.map(a => `
+    <div class="legend-item">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="legend-dot" style="background:${a.color}"></span>
+        <span>${a.name}</span>
+      </div>
+      <span class="num" style="font-weight:800;">${(alloc[a.id]||0).toFixed(1)}%</span>
+    </div>
+  `).join('');
+}
+
+function jumpToCategory(catId) {
+  activeCat = catId;
+  switchTab('indicators');
+  renderIndicators();
+}
+
+function renderIndicators() {
+  // Category buttons
+  document.getElementById('ind-cat-filters').innerHTML = CATEGORIES.map(c =>
+    `<button class="btn btn-sm ${activeCat === c.id ? 'btn-active' : ''}" onclick="activeCat='${c.id}'; renderIndicators();">${c.name}</button>`
+  ).join('');
+
+  const exFilter = document.getElementById('ind-expert-filter').value;
+  const stFilter = document.getElementById('ind-status-filter').value;
+  const q = (document.getElementById('ind-search').value || '').trim().toLowerCase();
+
+  const filtered = INDICATORS.filter(ind => {
+    if (activeCat !== 'ALL' && ind.cat !== activeCat) return false;
+    if (exFilter !== 'ALL' && !ind.experts.includes(exFilter)) return false;
+    const st = ind.statusFn(state.values[ind.id]);
+    if (stFilter !== 'ALL' && st !== stFilter) return false;
+    if (q && !(ind.name.toLowerCase().includes(q) || ind.ticker.toLowerCase().includes(q) || ind.desc.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    document.getElementById('ind-list').innerHTML = `<div class="card-sub" style="padding:20px;">조건에 해당하는 지표가 없습니다.</div>`;
+    return;
+  }
+
+  document.getElementById('ind-list').innerHTML = filtered.map(ind => {
+    const val = state.values[ind.id];
+    const st = ind.statusFn(val);
+    const stBadge = st === 'good' ? '<span class="badge b-green">정상·우호</span>' : (st === 'warn' ? '<span class="badge b-yellow">주의·관찰</span>' : '<span class="badge b-red">경계·위험</span>');
+    const liveInfo = LIVE_SNAPSHOT && LIVE_SNAPSHOT.items && LIVE_SNAPSHOT.items[ind.id];
+    const syncBadge = liveInfo
+      ? `<span class="badge b-green" style="font-size:10.5px;" title="출처: ${liveInfo.source}">🟢 자동수집 (${liveInfo.date})</span>`
+      : `<span class="badge b-muted" style="font-size:10.5px;">🟡 수동확인</span>`;
+    return `<div class="ind-card">
+      <div class="ind-head">
+        <div>
+          <div class="ind-name">${ind.name}</div>
+          <div class="ind-meta">
+            <span>티커: ${ind.ticker}</span> ·
+            <a href="${ind.url}" target="_blank" rel="noopener">공식 확인 ↗</a>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+          ${stBadge}
+          ${syncBadge}
+        </div>
+      </div>
+      <div class="ind-control">
+        <input type="range" min="${ind.min}" max="${ind.max}" step="${ind.step}" value="${val}"
+          oninput="updateIndicator('${ind.id}', this.value)" />
+        <input type="number" class="num-input num" min="${ind.min}" max="${ind.max}" step="${ind.step}" value="${val}"
+          onchange="updateIndicator('${ind.id}', this.value)" />
+        <span style="font-size:12px; color:var(--muted); min-width:36px;">${ind.unit}</span>
+      </div>
+      <div style="font-size:11.5px; color:#93c5fd;">기준선: ${ind.ruleText}</div>
+      <div class="ind-desc">${ind.desc}</div>
+      <div class="expert-tags">
+        <span class="badge b-muted" style="font-size:10.5px;">${ind.experts.length}인 통합</span>
+        ${ind.experts.map(e => `<span class="etag">${e}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateIndicator(id, rawVal) {
+  const num = parseFloat(rawVal);
+  if (isNaN(num)) return;
+  state.values[id] = num;
+  state.preset = 'custom';
+  saveState();
+  renderAll();
+}
+
+function renderPortfolio(regimes, alloc) {
+  document.getElementById('pf-mode').value = state.pfMode;
+  document.getElementById('pf-total-capital').value = state.totalCapital;
+
+  const total = Math.max(0, Number(state.totalCapital) || 0);
+  const eok = Math.floor(total / 10000);
+  const man = Math.round(total % 10000);
+  document.getElementById('pf-total-krw').textContent = eok > 0 ? `${eok}억 ${man.toLocaleString()}만원` : `${man.toLocaleString()}만원`;
+
+  const currentSum = ASSETS.reduce((s, a) => s + (Number(state.holdings[a.id]) || 0), 0);
+  document.getElementById('pf-current-sum').textContent = `${currentSum.toLocaleString()} 만원`;
+  const diffTotal = total - currentSum;
+  document.getElementById('pf-cash-gap').textContent = diffTotal === 0 ? '총 투자원금과 일치' : (diffTotal > 0 ? `미투입 여력 +${diffTotal.toLocaleString()}만원` : `원금 초과 ${diffTotal.toLocaleString()}만원`);
+
+  let riskPct = 0, rebalMove = 0;
+  const rowsHtml = ASSETS.map(a => {
+    const tgtPct = alloc[a.id] || 0;
+    if (a.role === '공격') riskPct += tgtPct;
+    const tgtAmt = Math.round((total * tgtPct) / 100);
+    const curAmt = Number(state.holdings[a.id]) || 0;
+    const curPct = currentSum > 0 ? (curAmt / currentSum) * 100 : 0;
+    const delta = tgtAmt - curAmt;
+    if (delta > 0) rebalMove += delta;
+    const deltaHtml = Math.abs(delta) < 10
+      ? `<span class="badge b-muted">유지</span>`
+      : (delta > 0
+          ? `<span class="badge b-green">+${delta.toLocaleString()}만원 매수</span>`
+          : `<span class="badge b-red">${delta.toLocaleString()}만원 매도</span>`);
+    return `<tr>
+      <td>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="legend-dot" style="background:${a.color}"></span>
+          <div>
+            <strong>${a.name}</strong> <span class="badge ${a.role==='공격'?'b-blue':'b-purple'}" style="font-size:10px; padding:1px 6px;">${a.role}</span>
+            <div style="font-size:11.5px; color:var(--muted);">${a.tip}</div>
+          </div>
+        </div>
+      </td>
+      <td class="text-right num" style="font-weight:800;">${tgtPct.toFixed(1)}%</td>
+      <td class="text-right num">${tgtAmt.toLocaleString()}</td>
+      <td class="text-right">
+        <input type="number" class="num-input num" style="width:92px; text-align:right;" step="50" min="0"
+          value="${curAmt}" onchange="updateHolding('${a.id}', this.value)" />
+      </td>
+      <td class="text-right num" style="color:var(--muted);">${curPct.toFixed(1)}%</td>
+      <td class="text-right num">${deltaHtml}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('pf-table-body').innerHTML = rowsHtml;
+  document.getElementById('pf-risk-split').textContent = `${Math.round(riskPct)}% : ${Math.round(100 - riskPct)}%`;
+  document.getElementById('pf-model-note').textContent = state.pfMode === 'auto' ? '현재 4대 국면 확률 가중 평균' : '선택한 전문가 모델 적용 중';
+  document.getElementById('pf-rebal-volume').textContent = `${rebalMove.toLocaleString()} 만원`;
+
+  document.getElementById('pf-donut-svg').innerHTML = buildDonutSVG(alloc, 200);
+  document.getElementById('pf-compare-bars').innerHTML = ASSETS.map(a => {
+    const tgtPct = alloc[a.id] || 0;
+    const curAmt = Number(state.holdings[a.id]) || 0;
+    const curPct = currentSum > 0 ? (curAmt / currentSum) * 100 : 0;
+    return `<div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+        <span>${a.name}</span>
+        <span class="num">목표 <b>${tgtPct.toFixed(1)}%</b> / 현재 ${curPct.toFixed(1)}%</span>
+      </div>
+      <div class="bar-track" style="height:8px; position:relative;">
+        <div class="bar-fill" style="width:${Math.min(100, tgtPct * 2.2)}%; background:${a.color}; opacity:0.9;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onPortfolioModeChange() {
+  state.pfMode = document.getElementById('pf-mode').value;
+  saveState();
+  renderAll();
+}
+
+function onTotalCapitalChange() {
+  state.totalCapital = Math.max(0, parseFloat(document.getElementById('pf-total-capital').value) || 0);
+  saveState();
+  renderAll();
+}
+
+function updateHolding(assetId, val) {
+  state.holdings[assetId] = Math.max(0, parseFloat(val) || 0);
+  saveState();
+  renderAll();
+}
+
+function syncCurrentToTarget() {
+  const regimes = computeRegimes();
+  const alloc = getTargetAlloc(regimes);
+  ASSETS.forEach(a => {
+    state.holdings[a.id] = Math.round((state.totalCapital * (alloc[a.id] || 0)) / 100);
+  });
+  saveState();
+  renderAll();
+  showToast('현재 보유금액을 목표 비중에 맞췄습니다');
+}
+
+function renderExperts(regimes) {
+  document.getElementById('ex-debates').innerHTML = DEBATES.map(d => `
+    <div class="debate-box">
+      <div style="font-weight:800; font-size:14px;">${d.title}</div>
+      <div class="debate-sides">
+        <div class="side-a">
+          <div style="font-size:12px; font-weight:800; color:#34d399; margin-bottom:4px;">${d.sideA.label}</div>
+          <div style="font-size:12px; color:var(--text-dim);">${d.sideA.text}</div>
+        </div>
+        <div class="side-b">
+          <div style="font-size:12px; font-weight:800; color:#f87171; margin-bottom:4px;">${d.sideB.label}</div>
+          <div style="font-size:12px; color:var(--text-dim);">${d.sideB.text}</div>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:#93c5fd; margin-top:8px;">🔎 ${d.check}</div>
+    </div>
+  `).join('');
+
+  const ranked = EXPERT_PROFILES.map(e => ({ ...e, fit: Math.min(99, Math.round(e.fitFn(regimes) * 1.65)) }))
+    .sort((a, b) => b.fit - a.fit);
+
+  document.getElementById('ex-grid').innerHTML = ranked.map((e, idx) => {
+    const topAssets = ASSETS.map(a => ({ name: a.name.split(' ')[0], v: e.alloc[a.id] }))
+      .filter(x => x.v >= 10).sort((a, b) => b.v - a.v).slice(0, 4);
+    return `<div class="expert-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="font-size:15px; font-weight:800;">${idx === 0 ? '🏆 ' : ''}${e.name} <span class="card-sub">| ${e.title}</span></div>
+          <div style="font-size:12px; color:#93c5fd; margin-top:2px;">${e.stance}</div>
+        </div>
+        <span class="badge ${e.fit >= 55 ? 'b-green' : 'b-blue'} num">부합도 ${e.fit}%</span>
+      </div>
+      <div style="font-size:12px; color:var(--text-dim);">
+        <div><b style="color:#34d399;">선호:</b> ${e.bull}</div>
+        <div style="margin-top:4px;"><b style="color:#f87171;">경계:</b> ${e.bear}</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:auto;">
+        ${topAssets.map(t => `<span class="badge b-muted">${t.name} ${t.v}%</span>`).join('')}
+      </div>
+      <button class="btn btn-sm" onclick="applyExpertPortfolio('${e.id}')">이 전문가 비중으로 시뮬레이션 →</button>
+    </div>`;
+  }).join('');
+}
+
+function applyExpertPortfolio(expertId) {
+  state.pfMode = expertId;
+  saveState();
+  switchTab('portfolio');
+  renderAll();
+  showToast('전문가 포트폴리오 모델이 적용되었습니다');
+}
+
+function renderChecklist() {
+  const doneCount = CHECKLIST.filter(c => state.checked[c.id]).length;
+  document.getElementById('cl-progress').textContent = `${doneCount} / ${CHECKLIST.length} 완료`;
+  document.getElementById('cl-list').innerHTML = CHECKLIST.map(c => {
+    const isChecked = !!state.checked[c.id];
+    return `<label class="check-item ${isChecked ? 'checked' : ''}">
+      <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${c.id}')" />
+      <div>
+        <div style="font-size:11px; color:var(--muted);">${c.group}</div>
+        <div class="check-title" style="font-size:13px; font-weight:600;">${c.title}</div>
+      </div>
+    </label>`;
+  }).join('');
+}
+
+function toggleCheck(id) {
+  state.checked[id] = !state.checked[id];
+  saveState();
+  renderChecklist();
+}
+
+function renderStocks() {
+  const tf = document.getElementById('stk-theme-filter').value;
+  const q = (document.getElementById('stk-search').value || '').trim().toLowerCase();
+  const list = STOCKS.filter(s => {
+    if (tf !== 'ALL' && s.theme !== tf) return false;
+    if (q && !(s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.point.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('stk-table-body').innerHTML = list.map(s => `
+    <tr>
+      <td><strong style="color:#60a5fa;">${s.ticker}</strong></td>
+      <td><strong>${s.name}</strong></td>
+      <td><span class="badge b-muted">${s.theme}</span></td>
+      <td style="white-space:nowrap; font-size:12px;">${s.src}</td>
+      <td style="font-size:12.5px; color:var(--text-dim);">${s.point}</td>
+    </tr>
+  `).join('');
+}
+
+function renderEtfCompare() {
+  const el = document.getElementById('etf-compare-body');
+  if (!el) return;
+  const f = (document.getElementById('etf-asset-filter') || {}).value || 'ALL';
+  const rows = ETF_COMPARE.filter(item => f === 'ALL' || item.assetId === f);
+  el.innerHTML = rows.map(item => {
+    const asset = ASSETS.find(a => a.id === item.assetId);
+    const label = asset ? `<div style="display:flex; align-items:center; gap:7px;"><span class="legend-dot" style="background:${asset.color}"></span><strong>${asset.name}</strong></div>` : item.assetId;
+    return `<tr>
+      <td style="min-width:155px;">${label}</td>
+      <td style="font-size:12.5px;">${item.kr}</td>
+      <td style="font-size:12.5px;">${item.us}</td>
+      <td style="font-size:12px; color:var(--text-dim);">${item.diff}</td>
+      <td style="font-size:12px; color:#93c5fd; white-space:nowrap;">${item.acct}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// 7. NAVIGATION, PRESETS, EXPORT/IMPORT
+// ============================================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+}
+
+function applyPreset(presetKey) {
+  if (!PRESETS[presetKey]) return;
+  state.preset = presetKey;
+  state.values = { ...PRESETS[presetKey] };
+  saveState();
+  renderAll();
+  const names = { current:'현재 기준(2026.12)', soft:'연착륙·수출확장', liquidity:'유동성 랠리', stagflation:'스태그플레이션', recession:'경착륙·신용위기' };
+  showToast(`시나리오 적용: ${names[presetKey]}`);
+}
+
+function resetAll() {
+  if (!confirm('모든 지표 입력값과 보유금액을 기본값으로 초기화할까요?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = {
+    preset: 'current',
+    values: { ...PRESETS.current },
+    pfMode: 'auto',
+    totalCapital: 10000,
+    holdings: { kr_eq: 1500, us_ai: 2000, us_div: 1200, us_bond: 1200, kr_br_bond: 800, cash: 1800, gold: 800, comm: 200, fx_alt: 500 },
+    checked: {}
+  };
+  renderAll();
+  showToast('초기화되었습니다');
+}
+
+function exportState() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `종합자산투자_시뮬레이터_백업_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSON 백업 파일이 다운로드되었습니다');
+}
+
+function importState(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.values) throw new Error('Invalid format');
+      state = { ...state, ...parsed };
+      saveState();
+      renderAll();
+      showToast('백업 데이터를 불러왔습니다');
+    } catch (err) {
+      alert('유효한 JSON 백업 파일이 아닙니다.');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+// ============================================================
+// 8. INIT
+// ============================================================
+(function init() {
+  loadState();
+  // populate expert filter dropdown
+  const sel = document.getElementById('ind-expert-filter');
+  ALL_EXPERTS.forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    sel.appendChild(opt);
+  });
+  // populate ETF asset filter dropdown
+  const etfSel = document.getElementById('etf-asset-filter');
+  if (etfSel) {
+    ASSETS.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.id; opt.textContent = a.name;
+      etfSel.appendChild(opt);
+    });
+  }
+  renderAll();
+  updateLiveBadge();
+  // 실행 시점 브라우저 CORS 허용 공개 API(환율·스테이블코인) 자동 백그라운드 최신화
+  refreshBrowserLive(false);
+})();
+</script>
+</body>
+</html>
