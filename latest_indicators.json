@@ -1,72 +1,72 @@
 {
-  "updatedAt": "2026-12-20 23:12:41",
+  "updatedAt": "2026-12-21 23:09:46",
   "autoCount": 13,
   "benchCount": 9,
   "items": {
-    "vix": {
-      "value": 17.39,
-      "date": "2026-12-18",
-      "source": "Yahoo(^VIX)"
-    },
     "copper": {
-      "value": 5.45,
-      "date": "2026-12-20",
+      "value": 5.5,
+      "date": "2026-12-21",
       "source": "Yahoo(HG=F)"
     },
+    "dxy": {
+      "value": 106.16,
+      "date": "2026-12-21",
+      "source": "Yahoo(DX-Y.NYB)"
+    },
     "gold": {
-      "value": 3677.9,
-      "date": "2026-12-20",
+      "value": 3634.6,
+      "date": "2026-12-21",
       "source": "Yahoo(GC=F)"
     },
     "wti": {
-      "value": 80.69,
-      "date": "2026-12-20",
+      "value": 81.81,
+      "date": "2026-12-21",
       "source": "Yahoo(CL=F)"
     },
-    "dxy": {
-      "value": 106.41,
-      "date": "2026-12-20",
-      "source": "Yahoo(DX-Y.NYB)"
+    "vix": {
+      "value": 17.0,
+      "date": "2026-12-21",
+      "source": "Yahoo(^VIX)"
+    },
+    "stablecoin": {
+      "value": 279.5,
+      "date": "2026-12-21",
+      "source": "DeFiLlama"
     },
     "usdkrw": {
-      "value": 1342.8,
-      "date": "2026-12-20",
+      "value": 1342.2,
+      "date": "2026-12-21",
       "source": "open.er-api"
     },
     "usdjpy": {
-      "value": 161.71,
-      "date": "2026-12-20",
+      "value": 161.65,
+      "date": "2026-12-21",
       "source": "open.er-api"
     },
     "usd_brl": {
-      "value": 5.67,
-      "date": "2026-12-20",
+      "value": 5.68,
+      "date": "2026-12-21",
       "source": "open.er-api"
     },
     "us10y": {
-      "value": 4.98,
-      "date": "2026-12-18",
+      "value": 5.02,
+      "date": "2026-12-21",
       "source": "US Treasury"
     },
     "us2y": {
-      "value": 4.81,
-      "date": "2026-12-18",
+      "value": 4.86,
+      "date": "2026-12-21",
       "source": "US Treasury"
     },
     "us_spread": {
-      "value": 0.17,
-      "date": "2026-12-18",
+      "value": 0.16,
+      "date": "2026-12-21",
       "source": "US Treasury (10Y-2Y)"
     },
     "bei10": {
-      "value": 2.14,
-      "date": "2026-12-18",
+      "value": 2.15,
+      "date": "2026-12-21",
       "source": "US Treasury (10Y-TIPS)"
-    },
-    "stablecoin": {
-      "value": 279.4,
-      "date": "2026-12-20",
-      "source": "DeFiLlama"
     }
   },
   "benchmarks": {
@@ -74,64 +74,64 @@
       "ticker": "069500.KS",
       "name": "KODEX 200",
       "currency": "KRW",
-      "price": 80075.0,
-      "date": "2026-12-18"
+      "price": 82410.0,
+      "date": "2026-12-21"
     },
     "us_ai": {
       "ticker": "QQQ",
       "name": "Invesco QQQ",
       "currency": "USD",
-      "price": 677.9,
-      "date": "2026-12-18"
+      "price": 677.99,
+      "date": "2026-12-21"
     },
     "us_div": {
       "ticker": "SCHD",
       "name": "Schwab US Dividend",
       "currency": "USD",
       "price": 34.19,
-      "date": "2026-12-18"
-    },
-    "fx_alt": {
-      "ticker": "FXY",
-      "name": "Invesco Japanese Yen",
-      "currency": "USD",
-      "price": 56.6,
-      "date": "2026-12-18"
-    },
-    "gold": {
-      "ticker": "GLDM",
-      "name": "SPDR Gold MiniShares",
-      "currency": "USD",
-      "price": 72.12,
-      "date": "2026-12-18"
+      "date": "2026-12-21"
     },
     "cash": {
       "ticker": "SGOV",
       "name": "iShares 0-3M Treasury",
       "currency": "USD",
-      "price": 100.29,
-      "date": "2026-12-18"
+      "price": 100.3,
+      "date": "2026-12-21"
     },
     "us_bond": {
       "ticker": "TLT",
       "name": "iShares 20+ Yr Treasury",
       "currency": "USD",
-      "price": 80.34,
-      "date": "2026-12-18"
+      "price": 79.98,
+      "date": "2026-12-21"
+    },
+    "fx_alt": {
+      "ticker": "FXY",
+      "name": "Invesco Japanese Yen",
+      "currency": "USD",
+      "price": 56.65,
+      "date": "2026-12-21"
     },
     "comm": {
       "ticker": "XLE",
       "name": "Energy Select SPDR",
       "currency": "USD",
-      "price": 60.05,
-      "date": "2026-12-18"
+      "price": 60.55,
+      "date": "2026-12-21"
+    },
+    "gold": {
+      "ticker": "GLDM",
+      "name": "SPDR Gold MiniShares",
+      "currency": "USD",
+      "price": 71.53,
+      "date": "2026-12-21"
     },
     "kr_br_bond": {
       "ticker": "148070.KS",
       "name": "국고채 10년 ETF",
       "currency": "KRW",
-      "price": 110840.0,
-      "date": "2026-12-18"
+      "price": 111020.0,
+      "date": "2026-12-21"
     }
   }
 }
